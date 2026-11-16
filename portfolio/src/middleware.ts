@@ -22,6 +22,13 @@ import { DEFAULT_LOCALE } from "@/lib/i18n";
  * firebase-admin が使えないため、署名の検証はできない。
  * 実際の検証は app/admin/layout.tsx がサーバー側で行う。
  * つまりこれは目隠しであって、認可の実体ではない。
+ *
+ * ■ proxy.ts にしない理由
+ * Next 16 では middleware.ts は非推奨で、proxy.ts（Node.js ランタイム）が後継になった。
+ * ただ App Hosting のアダプター（@apphosting/adapter-nextjs）は、proxy.ts の対象のページに
+ * x-fah-middleware を付けないので、CDN がページをキャッシュして proxy を飛ばしてしまう
+ * （Cookie の無いリクエストに、Cookie のあるときの応答が返りうる）。
+ * 直す PR（firebase/apphosting-adapters#709）が入るまでは、Edge の middleware.ts のままにする。
  */
 export function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
