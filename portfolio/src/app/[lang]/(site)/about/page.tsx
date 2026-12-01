@@ -1,6 +1,8 @@
 // src/app/[lang]/(site)/about/page.tsx
 import type { Metadata } from "next";
 import Image from "next/image";
+import { CodexUsagePanel } from "@/components/about/CodexUsagePanel";
+import { getCodexUsage } from "@/lib/content/getCodexUsage";
 import { ClaudeUsagePanel } from "@/components/about/ClaudeUsagePanel";
 import { AcademicStatusLine } from "@/components/ui/AcademicStatusLine";
 import { Panel } from "@/components/ui/Panel";
@@ -49,7 +51,7 @@ export default async function AboutPage(props: Props) {
     const lang = langOf(params);
     const otherLang = lang === "ja" ? "en" : "ja";
     const t = getDictionary(lang);
-    const [{ profile }, usage] = await Promise.all([getSiteContent(), getClaudeUsage()]);
+    const [{ profile }, usage, codexUsage] = await Promise.all([getSiteContent(), getClaudeUsage(), getCodexUsage()]);
 
     return (
         <div className="mx-auto max-w-4xl px-5 py-12 sm:py-24">
@@ -108,6 +110,7 @@ export default async function AboutPage(props: Props) {
 
                 {/* まだ登録していない・読めないときは出さない */}
                 {usage && <ClaudeUsagePanel usage={usage} lang={lang} texts={t.about.usage} />}
+                {codexUsage && <CodexUsagePanel usage={codexUsage} lang={lang} />}
             </div>
         </div>
     );
