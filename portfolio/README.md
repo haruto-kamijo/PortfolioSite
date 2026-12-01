@@ -501,7 +501,6 @@ Cookie を使わず、同意のバナーも出さない。数えていること�
 Next.js が自動的に完全動的レンダリングにする（`revalidate` は効かない）。
 どちらも CMS の保存アクションが `revalidatePath` を呼ぶため、保存直後に反映される。
 
-
 ### Codex の利用状況
 
 About の Codex パネルは `stats/codexUsage` を読みます。Claude の集計とは別です。
