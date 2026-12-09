@@ -3,18 +3,18 @@ import { ImageResponse } from "next/og";
 
 /**
  * 制作物のカードに出す、デザインカタログのカバー画像（800×400。カードの画像の枠に近い 2:1 にして、上下が切れすぎないようにする）。ビルド時に1回だけ作る。
- * 4つの見本のページの配色を田の字に並べる。標準のフォントは日本語を含まないため、文字は英語だけにしている
+ * 見本のうち4つ（喫茶・Tasklane・THE GRID・Studio Kasumi）の配色を田の字に並べる。標準のフォントは日本語を含まないため、文字は英語だけにしている
  */
 export const dynamic = "force-static";
 
 const SIZE = { width: 800, height: 400 };
 
-// 見本のページ（lib/catalog/concepts.ts）の配色から取る。ブルータリズムは白より目立つ差し色の黄色を背景にしている
+// 見本のページ（lib/catalog/concepts.ts）の配色から取る
 const TILES = [
-    { label: "Japanese modern", bg: "#f4efe6", fg: "#2b2622", accent: "#b5452c" },
-    { label: "Glassmorphism", bg: "linear-gradient(135deg, #312e81, #7c3aed 55%, #ec4899)", fg: "#ffffff", accent: "#f9a8d4" },
-    { label: "Brutalism", bg: "#ffe500", fg: "#111111", accent: "#111111" },
-    { label: "Minimal", bg: "#fafaf9", fg: "#1c1917", accent: "#a8a29e" },
+    { label: "Night sign", bg: "#161b26", fg: "#ede3cf", accent: "#f3a64b" },
+    { label: "Running lanes", bg: "#2a2d33", fg: "#f2f2ef", accent: "#f5c518" },
+    { label: "Cut-and-paste zine", bg: "#ebe4d3", fg: "#1a1a1a", accent: "#b82816" },
+    { label: "Morning mist", bg: "#e6ebee", fg: "#3d4752", accent: "#e3a477" },
 ];
 
 export async function GET() {

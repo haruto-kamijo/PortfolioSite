@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** デザインカタログ：見本のページの操作、パーツと図鑑の行き来、スマホでの表示 */
 
-const CONCEPTS = ["kissa", "saas", "magazine", "studio"];
+const CONCEPTS = ["kissa", "saas", "magazine", "studio", "fest-poster", "fest-timetable"];
 
 const stage = (page: Page) => page.getByTestId("catalog-stage");
 /** 見本の中身。見本は iframe（/catalog-frame/<見本>）に入れて描く */
@@ -64,8 +64,8 @@ test.describe("ページを操作するモード", () => {
         await item.locator("summary").click();
         await expect(item).toHaveAttribute("open", "");
 
-        await sample(page).locator('[data-part="global-nav"]').getByRole("button", { name: "導入事例" }).click();
-        await expectOnScreen(page, sample(page).locator('[data-part="testimonial"]'));
+        await sample(page).locator('[data-part="global-nav"]').getByRole("button", { name: "説明資料" }).click();
+        await expectOnScreen(page, sample(page).locator('[data-part="newsletter"]'));
         await sample(page).locator('[data-part="cta-button"]').getByRole("button").click();
         await expectOnScreen(page, sample(page).locator('[data-part="pricing-table"]'));
         expect(pathOf(page)).toBe("/catalog/saas");
@@ -246,7 +246,7 @@ test.describe("PC", () => {
 
     test("英語のページは英語の名前とタイトルになる", async ({ page }) => {
         await openConcept(page, "/en/catalog/kissa");
-        await expect(page).toHaveTitle(/^Kissa Hoshizuki \(Japanese modern\) \| Design Catalog/);
+        await expect(page).toHaveTitle(/^Kissa Hoshizuki \(A sign lit only at night\) \| Design Catalog/);
         await showPartNames(page, "Show part names");
         await sample(page).locator('[data-part="feature-grid"]').hover({ force: true });
         await expect(label(page)).toHaveText("Feature grid");

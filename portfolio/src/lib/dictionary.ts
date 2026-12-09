@@ -129,6 +129,22 @@ export type Dictionary = {
         back: string;
         prev: string;
         next: string;
+        /** ターゲットとコンセプト（作り直した見本にだけ出る） */
+        directionTarget: string;
+        directionConcept: string;
+        directionFeeling: string;
+        directionColors: string;
+        /** 見本の解説（作り直した見本にだけ出る） */
+        commentaryHeading: string;
+        commentaryFocus: string;
+        commentaryPoints: string;
+        commentaryReferences: string;
+        commentarySibling: string;
+        optionsHeading: string;
+        optionsLead: string;
+        optionChosen: string;
+        optionsImageNote: string;
+        optionOpenLarge: string;
     };
     contact: {
         heading: Heading;
@@ -166,9 +182,9 @@ const ja: Dictionary = {
         contact: "お問い合わせ",
         contactDescription: "上條遥都へのお問い合わせフォーム。制作のご相談はこちらから。",
         catalog: "デザインカタログ",
-        catalogDescription: "目的の違う架空のサイトを、見た目の流派ごとにデザインした見本集。UI パーツの名前と見本を紐づけて見られる。",
+        catalogDescription: "目的の違う架空のサイトを、ターゲットとコンセプトから1つずつデザインした見本集。UI パーツの名前と見本を紐づけて見られる。",
         catalogParts: "パーツ図鑑",
-        catalogPartsDescription: "Web ページの UI パーツの名前と役割を、デザインカタログの4つの見本と一緒に引ける図鑑。",
+        catalogPartsDescription: "Web ページの UI パーツの名前と役割を、デザインカタログの見本と一緒に引ける図鑑。",
     },
     start: {
         kicker: "ポートフォリオサイト",
@@ -245,15 +261,15 @@ const ja: Dictionary = {
     },
     catalog: {
         heading: { title: "デザインカタログ", sub: "DESIGN CATALOG" },
-        lead: "目的の違う架空のサイトを、見た目の流派ごとにデザインしました。見本のページは、そのままボタンやタブを押して操作できます。「パーツの名前を見る」に切り替えると、パーツを指して名前を確かめ、押してパーツ図鑑でその役割と、ほかのページでの見え方を比べられます。",
+        lead: "目的の違う架空のサイトを、それぞれターゲットとコンセプトを決めてからデザインしました。見本のページは、そのままボタンやタブを押して操作できます。「パーツの名前を見る」に切り替えると、パーツを指して名前を確かめ、押してパーツ図鑑でその役割と、ほかのページでの見え方を比べられます。",
         viewsLabel: "表示の切り替え",
         pages: "ページ",
         parts: "パーツ図鑑",
         partsHeading: { title: "パーツ図鑑", sub: "UI PARTS" },
-        partsLead: "Web ページでよく使う UI パーツの名前と役割です。同じパーツでも、流派によって見た目が大きく変わります。",
+        partsLead: "Web ページでよく使う UI パーツの名前と役割です。同じパーツでも、サイトのコンセプトによって見た目が大きく変わります。",
         partsIndexLabel: "パーツの一覧",
         purpose: "目的",
-        style: "流派",
+        style: "コンセプト",
         font: "書体",
         palette: "配色",
         fictional: "実在しない架空のサイトです",
@@ -287,6 +303,20 @@ const ja: Dictionary = {
         back: "カタログの一覧へ",
         prev: "前のページ：",
         next: "次のページ：",
+        directionTarget: "ターゲット",
+        directionConcept: "コンセプト",
+        directionFeeling: "感じてほしいこと",
+        directionColors: "色の役と配分",
+        commentaryHeading: "この見本の解説",
+        commentaryFocus: "誰が何を見て、何を判断するか",
+        commentaryPoints: "設計の要点",
+        commentaryReferences: "参考にした実例",
+        commentarySibling: "同じ題材の別の見せ方：",
+        optionsHeading: "検討したコンセプトの案",
+        optionsLead: "ターゲットを決めたあと、同じ中身で見せ方だけを変えた案を並べて比べ、1つを選んで作りました。",
+        optionChosen: "採用",
+        optionsImageNote: "",
+        optionOpenLarge: "拡大した画像を新しいタブで開く",
     },
     contact: {
         heading: { title: "お問い合わせ", sub: "CONTACT" },
@@ -324,9 +354,9 @@ const en: Dictionary = {
         contact: "Contact",
         contactDescription: "Contact form for Kamijo Haruto. Feel free to reach out about projects.",
         catalog: "Design Catalog",
-        catalogDescription: "Fictional websites for different purposes, each designed in a different visual style, with every UI part named and linked.",
+        catalogDescription: "Fictional websites for different purposes, each designed from its own audience and concept, with every UI part named and linked.",
         catalogParts: "Parts Guide",
-        catalogPartsDescription: "A field guide to web UI parts: names, roles and samples from the four sites in the design catalog.",
+        catalogPartsDescription: "A field guide to web UI parts: names, roles and samples from the design catalog.",
     },
     start: {
         kicker: "PORTFOLIO SITE",
@@ -403,15 +433,15 @@ const en: Dictionary = {
     },
     catalog: {
         heading: { title: "DESIGN CATALOG", sub: "Pages & UI parts" },
-        lead: "Fictional websites for different purposes, each designed in its own visual style. You can use each sample page as it is, pressing its buttons and tabs. Switch to “Show part names” to point at a part and see its name, and click it to open the parts guide, where you can compare how it looks on the other pages.",
+        lead: "Fictional websites for different purposes, each designed after settling on its audience and concept. You can use each sample page as it is, pressing its buttons and tabs. Switch to “Show part names” to point at a part and see its name, and click it to open the parts guide, where you can compare how it looks on the other pages.",
         viewsLabel: "Switch view",
         pages: "Pages",
         parts: "Parts Guide",
         partsHeading: { title: "PARTS GUIDE", sub: "UI parts" },
-        partsLead: "Names and roles of common web UI parts. The same part can look very different depending on the style.",
+        partsLead: "Names and roles of common web UI parts. The same part can look very different depending on the site's concept.",
         partsIndexLabel: "All parts",
         purpose: "Purpose",
-        style: "Style",
+        style: "Concept",
         font: "Type",
         palette: "Colors",
         fictional: "This is a fictional website",
@@ -445,6 +475,20 @@ const en: Dictionary = {
         back: "Back to catalog",
         prev: "Previous: ",
         next: "Next: ",
+        directionTarget: "Target",
+        directionConcept: "Concept",
+        directionFeeling: "What it should feel like",
+        directionColors: "Color roles and share",
+        commentaryHeading: "About this sample",
+        commentaryFocus: "Who looks at what, and what they decide",
+        commentaryPoints: "Design points",
+        commentaryReferences: "Examples consulted",
+        commentarySibling: "Same subject, another approach: ",
+        optionsHeading: "Concepts considered",
+        optionsLead: "After settling the audience, we laid out options with the same content and only the approach changed, compared them side by side, and built the one we picked.",
+        optionChosen: "Chosen",
+        optionsImageNote: "The mockups are in Japanese.",
+        optionOpenLarge: "Open the full-size image in a new tab",
     },
     contact: {
         heading: { title: "CONTACT", sub: "Get in touch" },

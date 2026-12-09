@@ -71,24 +71,25 @@ export const JumpButton = ({ target, className, children }: { target: string; cl
 
 const FilterContext = createContext<{ value: string; setValue: (value: string) => void } | null>(null);
 
-/** タブと、タブで絞り込む中身をつなぐ。FilterTabs で選んだ値に合う FilterItem だけを出す */
-export const FilterScope = ({ children }: { children: React.ReactNode }) => {
-    const [value, setValue] = useState("all");
+/** タブと、タブで絞り込む中身をつなぐ。FilterTabs で選んだ値に合う FilterItem だけを出す。initial は最初に選んでおく値 */
+export const FilterScope = ({ children, initial = "all" }: { children: React.ReactNode; initial?: string }) => {
+    const [value, setValue] = useState(initial);
     return <FilterContext.Provider value={{ value, setValue }}>{children}</FilterContext.Provider>;
 };
 
 /**
  * タブ。FilterScope の中では中身を絞り込み、外（パーツ図鑑の単体の見本）では選んだ見た目だけが変わる。
- * 値 "all" はすべてを出す
+ * 値 "all" はすべてを出す。initial は FilterScope の外で最初に選んでおく値（中では FilterScope の initial に従う）
  */
 export const FilterTabs = ({
     items,
+    initial = "all",
     itemClassName = "",
     activeClassName = "",
     inactiveClassName = "",
-}: { items: { label: string; value: string }[] } & Omit<Classes, "className">) => {
+}: { items: { label: string; value: string }[]; initial?: string } & Omit<Classes, "className">) => {
     const scope = useContext(FilterContext);
-    const [local, setLocal] = useState("all");
+    const [local, setLocal] = useState(initial);
     const value = scope?.value ?? local;
     const setValue = scope?.setValue ?? setLocal;
     return (

@@ -20,6 +20,7 @@ export const CATALOG_PART_IDS = [
     "feature-grid",
     "stats",
     "menu-list",
+    "timetable",
     "pricing-table",
     "gallery",
     "testimonial",
@@ -134,6 +135,14 @@ export const CATALOG_PARTS: Record<CatalogPartId, CatalogPart> = {
         description: {
             ja: "品名と価格を左右に振り分け、間を点線などでつないだ一覧。飲食店のメニューやサービスの料金に使う。",
             en: "A list with item names and prices on either side, often joined by a dotted leader. Used for restaurant menus and service fees.",
+        },
+    },
+    timetable: {
+        name: { ja: "タイムテーブル", en: "Timetable" },
+        aliases: { ja: ["番組表", "スケジュール表", "公演日程"], en: ["Schedule", "Programme"] },
+        description: {
+            ja: "日付や会場ごとに、時刻順に予定を並べた表。時刻・会場・内容・空き状況の並びを固定し、数字をそろえて、縦に目を動かすだけで見比べられるようにする。",
+            en: "A table of events by date or venue in time order. Keeping the order of time, venue, content and availability fixed, with aligned numerals, lets people compare by scanning down.",
         },
     },
     "pricing-table": {

@@ -36,6 +36,7 @@ const WIDE_PARTS = new Set<CatalogPartId>([
     "ticker",
     "feature-grid",
     "menu-list",
+    "timetable",
     "pricing-table",
     "gallery",
     "accordion",
