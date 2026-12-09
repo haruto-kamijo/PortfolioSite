@@ -1,7 +1,7 @@
 // src/lib/rateLimit.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRateLimiter } from "./rateLimit";
+import { clientIp, createRateLimiter } from "./rateLimit";
 
 /** 簡易レート制限。`npm test` で動かす */
 
@@ -27,4 +27,13 @@ test("断っているあいだも送られ続けたら、断り続ける（断�
         if (t >= 200) assert.equal(isLimited("a", t), true, `t=${t}`);
         else isLimited("a", t);
     }
+});
+
+test("clientIp: App Hosting の x-fah-client-ip を、偽れる x-forwarded-for より先に使う", () => {
+    const req = (headers: Record<string, string>) => new Request("https://example.com/api/events", { headers });
+    assert.equal(clientIp(req({ "x-fah-client-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.1, 203.0.113.7" })), "203.0.113.7");
+    // 手元（App Hosting の外）では x-forwarded-for の左端
+    assert.equal(clientIp(req({ "x-forwarded-for": " 198.51.100.1 , 10.0.0.1" })), "198.51.100.1");
+    assert.equal(clientIp(req({ "x-fah-client-ip": " ", "x-forwarded-for": "198.51.100.1" })), "198.51.100.1");
+    assert.equal(clientIp(req({})), "unknown");
 });

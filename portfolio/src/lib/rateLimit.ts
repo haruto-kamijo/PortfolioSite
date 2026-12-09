@@ -45,5 +45,13 @@ export const createRateLimiter = (windowMs: number, max: number, { countRejected
     };
 };
 
-export const clientIp = (req: NextRequest) =>
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+/**
+ * 送り手の IP。レート制限のキーに使う。
+ *
+ * 本番（App Hosting）では、App Hosting が付ける x-fah-client-ip を使う（Firebase のサポートが、これが送り手の IP だと案内している。公式の文書には載っていない）。
+ * x-forwarded-for の左端は、送り手が自分で書いた値がそのまま残るので、偽って制限をすり抜けられる。
+ * あいだに入る CDN・ロードバランサー・Cloud Run の段数も決まっていないので、右から数える方法も取らない。
+ * x-fah-client-ip が無いとき（手元の next dev・next start）だけ、x-forwarded-for の左端を使う
+ */
+export const clientIp = (req: Pick<NextRequest, "headers">) =>
+    req.headers.get("x-fah-client-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
