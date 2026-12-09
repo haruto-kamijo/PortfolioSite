@@ -1,7 +1,7 @@
 // src/lib/content/feeds.test.ts
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { parseFeed, parseQiitaItems } from "./feeds";
+import { parseFeed, parseOgImage, parseQiitaItems } from "./feeds";
 
 /** ブログのタブに並べる記事の読み取り。`npm test` で動かす */
 
@@ -92,5 +92,26 @@ describe("parseQiitaItems", () => {
         const rendered_body = `${img.repeat(40)}<p>${"あ".repeat(500)}</p>`;
         const { description } = parseQiitaItems(JSON.stringify([item({ rendered_body })]), "qiita.com")[0];
         assert.equal(description, "あ".repeat(300));
+    });
+});
+
+describe("parseOgImage", () => {
+    test("&amp; を & に戻す（Qiita の画像の URL は、&amp; のままでは 403 になる）", () => {
+        const html = '<head><meta property="og:image" content="https://qiita-user-contents.imgix.net/x?ixlib=rb-4.1.1&amp;w=1200&amp;s=abc"></head>';
+        assert.equal(parseOgImage(html), "https://qiita-user-contents.imgix.net/x?ixlib=rb-4.1.1&w=1200&s=abc");
+    });
+
+    test("content が先でも、og:image:width などとは取り違えない", () => {
+        const html = [
+            '<meta property="og:image:width" content="1200">',
+            "<meta content='https://example.com/a.png' property='og:image'>",
+        ].join("");
+        assert.equal(parseOgImage(html), "https://example.com/a.png");
+    });
+
+    test("無いとき・https でないときは null", () => {
+        assert.equal(parseOgImage("<head><title>x</title></head>"), null);
+        assert.equal(parseOgImage('<meta property="og:image" content="http://example.com/a.png">'), null);
+        assert.equal(parseOgImage('<meta property="og:image" content="javascript:alert(1)">'), null);
     });
 });
