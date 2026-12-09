@@ -67,7 +67,7 @@ export const PORTFOLIO_CATEGORY_LABELS: Record<PortfolioCategory, Localized> = {
     // アイデアを試した PoC。記事（Zenn など）と公開リポジトリへのリンクを付ける
     pocs: { ja: "PoC", en: "PoC" },
     kaggle: { ja: "Kaggle", en: "Kaggle" },
-    // Zenn・note の記事は RSS から自動で並べる（feeds.ts）。手動で登録したカードもここに出る。
+    // Zenn・note の記事は RSS から、Qiita の記事は API から自動で並べる（feeds.ts）。手動で登録したカードもここに出る。
     // PoC の検証記事は PoC のカードに付けるので、そのカードと同じ記事はここには出さない
     blog: { ja: "ブログ", en: "Blog" },
 };
@@ -91,7 +91,7 @@ export type PortfolioItem = {
     links: PortfolioLink[];
     /** 使った技術（Python・Jev など）。言語に関わらず同じ表記で出す。登録スクリプトからだけ編集する。/portfolio の絞り込みに使う */
     tags: string[];
-    /** RSS から作った記事の配信元（Zenn・note）。カードに出すだけで、タグの絞り込みには使わない */
+    /** 自動で並べた記事の配信元（Zenn・note・Qiita）。カードに出すだけで、タグの絞り込みには使わない */
     source?: string;
     /** カテゴリ内での並び順。カテゴリをまたいだ比較はしない */
     order: number;

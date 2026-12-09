@@ -29,6 +29,7 @@ export const links = {
     github: "https://github.com/haruto-kamijo",
     note: "https://note.com/pon20020929/",
     zenn: "https://zenn.dev/kamijoharuto",
+    qiita: "https://qiita.com/haruto-kamijo",
     mail: "kamijoharuto@gmail.com",
 };
 
@@ -44,12 +45,14 @@ export const analytics = {
 };
 
 /**
- * /portfolio のブログのタブに自動で並べる記事の RSS。
- * name はカードのタグに出す。記事の URL が host 以外を指していたら載せない
+ * /portfolio のブログのタブに自動で並べる記事の配信元。
+ * name はカードのタグに出す。記事の URL が host 以外を指していたら載せない。
+ * format は rss（RSS 2.0）か qiita（Qiita の API の記事の一覧。Qiita の RSS は直近の数本しか載らないため）
  */
 export const blogFeeds = [
-    { name: "Zenn", url: "https://zenn.dev/kamijoharuto/feed", host: "zenn.dev" },
-    { name: "note", url: "https://note.com/pon20020929/rss", host: "note.com" },
+    { name: "Zenn", url: "https://zenn.dev/kamijoharuto/feed", host: "zenn.dev", format: "rss" },
+    { name: "note", url: "https://note.com/pon20020929/rss", host: "note.com", format: "rss" },
+    { name: "Qiita", url: "https://qiita.com/api/v2/users/haruto-kamijo/items?per_page=20", host: "qiita.com", format: "qiita" },
 ] as const;
 
 export type NavItem = {

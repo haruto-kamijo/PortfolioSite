@@ -25,6 +25,9 @@ export const Footer = ({ lang }: { lang: Locale }) => {
                     <a href={links.zenn} target="_blank" rel="noopener noreferrer" className={linkClass}>
                         Zenn
                     </a>
+                    <a href={links.qiita} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                        Qiita
+                    </a>
                     <a href={links.note} target="_blank" rel="noopener noreferrer" className={linkClass}>
                         note
                     </a>

@@ -7,10 +7,11 @@ import { PORTFOLIO_LIMITS } from "./portfolioItem";
 import type { PortfolioItem } from "./types";
 
 /**
- * Zenn・note の RSS から、ブログのタブに並べる記事を作る（サーバー専用）。
+ * Zenn・note の RSS と Qiita の API から、ブログのタブに並べる記事を作る（サーバー専用）。
+ * Qiita の RSS（Atom）は直近の 4 本ほどしか載らない（2026-12 に確かめた）ので、Qiita は API（/api/v2/users/:id/items）から読む
  *
  * 記事を出すたびに登録しなくても載るようにするためのもの。
- * RSS は1時間ごとに読み直す。読めなかった RSS は飛ばし、ほかの記事だけで表示する
+ * 配信元（RSS・API）は1時間ごとに読み直す。読めなかった配信元は飛ばし、ほかの記事だけで表示する
  * 失敗した結果はキャッシュしないが、読めなかった RSS は数分のあいだ読みに行かない
  * （落ちている RSS のタイムアウトを、リクエストのたびに待たないようにするため）。
  */
@@ -19,8 +20,8 @@ const REVALIDATE_SECONDS = 60 * 60;
 const FETCH_TIMEOUT_MS = 3000;
 /** 読めなかった RSS を読み直さない時間 */
 const RETRY_AFTER_MS = 5 * 60 * 1000;
-/** これより大きい応答は RSS ではないとみなして読まない */
-const MAX_FEED_BYTES = 2 * 1024 * 1024;
+/** これより大きい応答は読まない。Qiita の API は本文ごと返すので、20 本で 1MB ほどになる */
+const MAX_FEED_BYTES = 4 * 1024 * 1024;
 /** 1つの RSS から載せる記事の数 */
 const MAX_ITEMS_PER_FEED = 20;
 
@@ -88,6 +89,36 @@ export const parseFeed = (xml: string, host: string): FeedEntry[] =>
         .filter((e): e is FeedEntry => !!e.title && !!e.link)
         .slice(0, MAX_ITEMS_PER_FEED);
 
+/**
+ * Qiita の API（記事の一覧の JSON）から記事を作る。要約は、HTML にした本文の頭から取る。
+ * 形の合わない項目・限定共有の記事・host の外を指す記事は飛ばす
+ */
+export const parseQiitaItems = (json: string, host: string): FeedEntry[] => {
+    const data: unknown = JSON.parse(json);
+    if (!Array.isArray(data)) throw new Error("Qiita の応答が配列ではありません");
+    return data
+        .map((raw): FeedEntry | null => {
+            if (typeof raw !== "object" || raw === null) return null;
+            const item = raw as Record<string, unknown>;
+            if (item.private !== false || typeof item.title !== "string" || typeof item.url !== "string") return null;
+            const link = safeUrl(item.url, host);
+            const date = new Date(typeof item.created_at === "string" ? item.created_at : "");
+            // コード（<pre> とファイル名の欄）が要約にならないよう除き、タグを外してから縮める（HTML のまま切るとタグの途中で切れる）
+            const html = typeof item.rendered_body === "string" ? item.rendered_body
+                      .replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ")
+                      .replace(/<div class="code-lang">[\s\S]*?<\/div>/gi, " ") : "";
+            return {
+                title: item.title.trim(),
+                description: textOf(`<body>${html}</body>`, "body").slice(0, 300),
+                link: link ?? "",
+                publishedAt: Number.isNaN(date.getTime()) ? null : date.toISOString(),
+                imageUrl: null,
+            };
+        })
+        .filter((e): e is FeedEntry => !!e && !!e.title && !!e.link)
+        .slice(0, MAX_ITEMS_PER_FEED);
+};
+
 /** 本文を少しずつ読み、上限を超えたらそこで打ち切る（content-length が無い・偽りの応答でも読みすぎないように） */
 const readLimited = async (res: Response) => {
     if (!res.body) return "";
@@ -107,6 +138,16 @@ const readLimited = async (res: Response) => {
     return new TextDecoder().decode(Buffer.concat(chunks));
 };
 
+/**
+ * Qiita のアクセストークン（読み取りだけの read_qiita）があれば付ける。認証なしの上限は IP ごとに 1 時間 60 回で、
+ * App Hosting の出口の IP をほかの利用者と共有していると使い切られることがあるため（付けると 1 時間 1000 回）。
+ * 無いとき（手元・ビルド中）は認証なしで読む
+ */
+const authHeaders = (feed: Feed): HeadersInit | undefined => {
+    const token = feed.format === "qiita" ? process.env.QIITA_TOKEN : undefined;
+    return token ? { Authorization: `Bearer ${token}` } : undefined;
+};
+
 /** RSS ごとの、最後に読めなかった時刻（このサーバーのインスタンスの中だけで覚える） */
 const failedAt = new Map<string, number>();
 
@@ -120,10 +161,11 @@ const fetchFeed = async (feed: Feed) => {
     try {
         return await unstable_cache(
             async () => {
-                const res = await fetch(feed.url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+                const res = await fetch(feed.url, { headers: authHeaders(feed), signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 if (Number(res.headers.get("content-length") ?? 0) > MAX_FEED_BYTES) throw new Error("応答が大きすぎます");
-                return parseFeed(await readLimited(res), feed.host);
+                const text = await readLimited(res);
+                return feed.format === "qiita" ? parseQiitaItems(text, feed.host) : parseFeed(text, feed.host);
             },
             ["blog-feed", feed.url],
             { revalidate: REVALIDATE_SECONDS }

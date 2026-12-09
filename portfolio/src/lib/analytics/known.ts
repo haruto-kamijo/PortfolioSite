@@ -46,6 +46,7 @@ const load = async (): Promise<KnownTargets> => {
         links.github,
         links.note,
         links.zenn,
+        links.qiita,
         ...nav.filter((n) => n.external).map((n) => n.href),
         ...content.works.filter((w) => w.external).map((w) => w.href),
         ...[...registered, ...feed].flatMap((item) => [item.href ?? "", ...item.links.map((l) => l.href)]),
