@@ -134,13 +134,13 @@ const Card = ({ lang, show }: { lang: Locale; show: Show }) => (
                 <p className="mt-1 text-xl font-black tabular-nums" style={{ fontFamily: NUMERALS }}>
                     {dateRange(show)}
                 </p>
-                <button
-                    type="button"
+                <JumpButton
+                    target="pricing-table"
                     className="mt-3 border-b-2 border-current pb-0.5 text-xs font-bold tracking-widest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                 >
-                    {textFor(lang)("詳しく見る", "Details")}
+                    {textFor(lang)("チケットを見る", "See tickets")}
                     <span className="sr-only">{lang === "ja" ? `：${show.title[lang]}` : `: ${show.title[lang]}`}</span> →
-                </button>
+                </JumpButton>
             </div>
         </div>
     </Part>

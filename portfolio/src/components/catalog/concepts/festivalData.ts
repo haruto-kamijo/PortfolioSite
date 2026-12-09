@@ -126,12 +126,19 @@ export const weekdayOf = (day: number): Localized => WEEKDAY_NAMES[new Date(Date
 /** 番組表型で日付のタブにする日。公演のある日をすべて、日付の順に並べる（ポスター型と同じ内容を見せるため） */
 export const TIMETABLE_DAYS: number[] = [...new Set(SHOWS.flatMap((show) => show.runs.map((run) => run.day)))].sort((a, b) => a - b);
 
-/** 演目の日程。最初の日と最後の日をつなぐ（例：3.19–3.21）。1日だけなら、その日だけ */
+/**
+ * 演目の日程。続いている日は最初と最後をつなぎ（例：3.19–3.21）、飛んでいる日は「・」で分ける（例：3.20・3.22）。
+ * 最初と最後だけをつなぐと、公演の無い日にも公演があるように読めるため
+ */
 export const dateRange = (show: Show) => {
-    const days = show.runs.map((run) => run.day);
-    const first = Math.min(...days);
-    const last = Math.max(...days);
-    return first === last ? `3.${first}` : `3.${first}–3.${last}`;
+    const days = [...new Set(show.runs.map((run) => run.day))].sort((a, b) => a - b);
+    const groups: [number, number][] = [];
+    for (const day of days) {
+        const last = groups[groups.length - 1];
+        if (last && day === last[1] + 1) last[1] = day;
+        else groups.push([day, day]);
+    }
+    return groups.map(([first, last]) => (first === last ? `3.${first}` : `3.${first}–3.${last}`)).join("・");
 };
 
 /** その日の公演を時刻順に並べる */
