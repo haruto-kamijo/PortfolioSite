@@ -22,6 +22,13 @@ describe("parseFeed", () => {
             },
         ]);
     });
+
+    test("note のアイキャッチは media:thumbnail から読む", () => {
+        const xml = `<rss><channel><item><title>note の記事</title><description>要約</description>
+<link>https://note.com/pon20020929/n/n1</link><pubDate>Tue, 08 Dec 2026 15:13:00 GMT</pubDate>
+<media:thumbnail>https://assets.st-note.com/a.png</media:thumbnail></item></channel></rss>`;
+        assert.equal(parseFeed(xml, "note.com")[0].imageUrl, "https://assets.st-note.com/a.png");
+    });
 });
 
 describe("parseQiitaItems", () => {
@@ -62,7 +69,28 @@ describe("parseQiitaItems", () => {
         );
     });
 
-    test("配列でない応答（エラーの JSON など）は読めなかった扱いにする", () => {
+    test("配列でない応答（エラーの JSON・HTML のエラーページ）は読めなかった扱いにする", () => {
         assert.throws(() => parseQiitaItems(JSON.stringify({ message: "Rate limit exceeded" }), "qiita.com"));
+        assert.throws(() => parseQiitaItems("<!DOCTYPE html><html></html>", "qiita.com"));
+    });
+
+    test("private の無い項目は飛ばす。21 本以上は 20 本までにする", () => {
+        const { private: _omit, ...noPrivate } = item();
+        assert.equal(parseQiitaItems(JSON.stringify([noPrivate]), "qiita.com").length, 0);
+        const many = Array.from({ length: 25 }, (_, i) => item({ url: `https://qiita.com/haruto-kamijo/items/${i}` }));
+        assert.equal(parseQiitaItems(JSON.stringify(many), "qiita.com").length, 20);
+    });
+
+    test("コードのブロックとファイル名は要約に入れない", () => {
+        const rendered_body =
+            '<div class="code-frame" data-lang="ts"><div class="code-lang"><span class="bold">feeds.ts</span></div><div class="highlight"><pre><code>const a = 1;</code></pre></div></div>\n<p>本文の書き出し</p>';
+        assert.equal(parseQiitaItems(JSON.stringify([item({ rendered_body })]), "qiita.com")[0].description, "本文の書き出し");
+    });
+
+    test("長い本文でも、タグの途中で切れた文字が要約に残らない", () => {
+        const img = '<a href="https://qiita-user-contents.imgix.net/x.png"><img src="https://qiita-user-contents.imgix.net/x.png" alt="x"></a>';
+        const rendered_body = `${img.repeat(40)}<p>${"あ".repeat(500)}</p>`;
+        const { description } = parseQiitaItems(JSON.stringify([item({ rendered_body })]), "qiita.com")[0];
+        assert.equal(description, "あ".repeat(300));
     });
 });

@@ -8,10 +8,10 @@ import type { PortfolioItem } from "./types";
 
 /**
  * Zenn・note の RSS と Qiita の API から、ブログのタブに並べる記事を作る（サーバー専用）。
- * Qiita の RSS（Atom）は直近の数本しか載らないので、Qiita は API（/api/v2/users/:id/items。認証なしで 1 時間 60 回まで）から読む
+ * Qiita の RSS（Atom）は直近の 4 本ほどしか載らない（2026-12 に確かめた）ので、Qiita は API（/api/v2/users/:id/items。認証なしで 1 時間 60 回まで）から読む
  *
  * 記事を出すたびに登録しなくても載るようにするためのもの。
- * RSS は1時間ごとに読み直す。読めなかった RSS は飛ばし、ほかの記事だけで表示する
+ * 配信元（RSS・API）は1時間ごとに読み直す。読めなかった配信元は飛ばし、ほかの記事だけで表示する
  * 失敗した結果はキャッシュしないが、読めなかった RSS は数分のあいだ読みに行かない
  * （落ちている RSS のタイムアウトを、リクエストのたびに待たないようにするため）。
  */
@@ -103,10 +103,13 @@ export const parseQiitaItems = (json: string, host: string): FeedEntry[] => {
             if (item.private !== false || typeof item.title !== "string" || typeof item.url !== "string") return null;
             const link = safeUrl(item.url, host);
             const date = new Date(typeof item.created_at === "string" ? item.created_at : "");
-            const body = typeof item.rendered_body === "string" ? item.rendered_body.slice(0, 4000) : "";
+            // コード（<pre> とファイル名の欄）が要約にならないよう除き、タグを外してから縮める（HTML のまま切るとタグの途中で切れる）
+            const html = typeof item.rendered_body === "string" ? item.rendered_body
+                      .replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ")
+                      .replace(/<div class="code-lang">[\s\S]*?<\/div>/gi, " ") : "";
             return {
                 title: item.title.trim(),
-                description: textOf(`<body>${body}</body>`, "body"),
+                description: textOf(`<body>${html}</body>`, "body").slice(0, 300),
                 link: link ?? "",
                 publishedAt: Number.isNaN(date.getTime()) ? null : date.toISOString(),
                 imageUrl: null,

@@ -414,7 +414,7 @@ gcloud auth application-default login
 **ブログのタブ**は、手動で登録したカードのあとに、`src/lib/site.ts` の `blogFeeds`（Zenn・note の RSS、Qiita の API）の記事を新しい順に並べる。
 記事を出すたびに登録しなくてよい。公開中の作品の `href` か `links` と同じ記事は出さないので、
 PoC の検証記事は PoC のカードの `href` に Zenn の URL を書けば、ブログのタブとで二重にならない。
-RSS は1時間ごとに読み直し、読めなかった RSS は飛ばして表示する。
+配信元（RSS・API）は1時間ごとに読み直し、読めなかった配信元は飛ばして表示する。
 
 ### 経歴を登録する
 
