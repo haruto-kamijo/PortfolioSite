@@ -39,7 +39,8 @@ const load = async (): Promise<KnownTargets> => {
         // 経歴を読めなかったときは、経歴のリンクだけ数えない
         getCareer().catch(() => []),
     ]);
-    const feed = await getFeedItems(items.blog);
+    // 記事の URL だけを使うので、記事の画像は読みに行かない
+    const feed = await getFeedItems(items.blog, { withImages: false });
     const registered = PORTFOLIO_CATEGORIES.flatMap((c) => items[c]);
 
     const hrefs = [
