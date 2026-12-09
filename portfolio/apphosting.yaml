@@ -47,10 +47,6 @@ env:
   - variable: CONTACT_CHAT_WEBHOOK_URL
     secret: CONTACT_CHAT_WEBHOOK_URL
     availability: [RUNTIME]
-  # Qiita の記事を読むときのアクセストークン（read_qiita だけ）。ビルド中は付けずに読む
-  - variable: QIITA_TOKEN
-    secret: QIITA_TOKEN
-    availability: [RUNTIME]
   # 通知を送るチャットの種類。秘密ではないので、値をここに書く
   - variable: CONTACT_CHAT_WEBHOOK_KIND
     value: slack

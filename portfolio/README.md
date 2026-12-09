@@ -51,7 +51,7 @@ Firebase App Hosting（プロジェクト: `portfoliosite-b12da`、backend: `por
 - App Hosting の既定の URL は [https://portfolio--portfoliosite-b12da.asia-east1.hosted.app](https://portfolio--portfoliosite-b12da.asia-east1.hosted.app)。この URL は Firebase Auth の承認済みドメインに入れていないので、管理画面へのログインは kamijoharuto.com で行う
 - Cloudflare の TXT（`fah-claim`・`hosting-site`）と CNAME（`_acme-challenge_…`）は、ドメインの所有と証明書の更新に使うので消さない
 - Firebase Hosting（`portfoliosite-b12da.web.app`・`firebaseapp.com`）は、すべてのパスを kamijoharuto.com の同じパスへ 301 で転送するだけ（`firebase.json` の `redirects`、公開するのは `hosting-redirect/` のリンクだけのページ）。ログインの `/__/auth/` は Firebase が先に返すので転送されない
-- 設定は `apphosting.yaml`（台数の上限・環境変数）。Firebase の Web 用の設定は公開の値なのでそこに書き、秘密の値（`ADMIN_EMAILS`・`RESEND_API_KEY`・`CONTACT_NOTIFY_TO`・`CONTACT_NOTIFY_FROM`・`CONTACT_CHAT_WEBHOOK_URL`・`QIITA_TOKEN`）は Cloud Secret Manager に置く。値を変えるときは `firebase apphosting:secrets:set <名前>` で新しい版を足し、デプロイし直す
+- 設定は `apphosting.yaml`（台数の上限・環境変数）。Firebase の Web 用の設定は公開の値なのでそこに書き、秘密の値（`ADMIN_EMAILS`・`RESEND_API_KEY`・`CONTACT_NOTIFY_TO`・`CONTACT_NOTIFY_FROM`・`CONTACT_CHAT_WEBHOOK_URL`）は Cloud Secret Manager に置く。値を変えるときは `firebase apphosting:secrets:set <名前>` で新しい版を足し、デプロイし直す
 - App Hosting は `next/image` の最適化を切る（画像はそのままの URL で返す）。middleware を通るページは CDN にキャッシュされない（このサイトは言語の振り分けで全ページが通る）
 
 main に push すると GitHub Actions（`.github/workflows/deploy.yml`）が自動でデプロイする。App Hosting は Firebase 側でビルドするので、Actions ではビルドしない。
@@ -416,6 +416,7 @@ gcloud auth application-default login
 PoC の検証記事は PoC のカードの `href` に Zenn の URL を書けば、ブログのタブとで二重にならない。
 配信元（RSS・API）は1時間ごとに読み直し、読めなかった配信元は飛ばして表示する。
 Qiita は `QIITA_TOKEN`（Qiita の設定 → アプリケーション で作る、スコープ `read_qiita` だけのアクセストークン）があれば付けて読む。無くても読めるが、認証なしは IP ごとに 1 時間 60 回まで。
+今は付けていない（1 時間に 1 回ほどしか読まないため）。出口の IP を共有するほかの利用者に回数を使い切られて Qiita の記事が出ないことが続いたら、`firebase apphosting:secrets:set QIITA_TOKEN` で登録し、`apphosting.yaml` の `env` に `QIITA_TOKEN`（`secret: QIITA_TOKEN`、`availability: [RUNTIME]`）を足す。
 
 ### 経歴を登録する
 
