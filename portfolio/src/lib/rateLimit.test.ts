@@ -35,5 +35,9 @@ test("clientIp: App Hosting の x-fah-client-ip を、偽れる x-forwarded-for 
     // 手元（App Hosting の外）では x-forwarded-for の左端
     assert.equal(clientIp(req({ "x-forwarded-for": " 198.51.100.1 , 10.0.0.1" })), "198.51.100.1");
     assert.equal(clientIp(req({ "x-fah-client-ip": " ", "x-forwarded-for": "198.51.100.1" })), "198.51.100.1");
+    assert.equal(clientIp(req({ "x-fah-client-ip": "2001:db8::1" })), "2001:db8::1");
+    assert.equal(clientIp(req({ "x-fah-client-ip": "", "x-forwarded-for": "198.51.100.1" })), "198.51.100.1");
+    // IP の形でない値は使わない
+    assert.equal(clientIp(req({ "x-fah-client-ip": "203.0.113.7:443", "x-forwarded-for": "198.51.100.1" })), "198.51.100.1");
     assert.equal(clientIp(req({})), "unknown");
 });

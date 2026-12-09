@@ -1,5 +1,6 @@
 // src/lib/rateLimit.ts
 
+import { isIP } from "node:net";
 import type { NextRequest } from "next/server";
 
 /** 覚えておくキーの数の上限 */
@@ -48,10 +49,14 @@ export const createRateLimiter = (windowMs: number, max: number, { countRejected
 /**
  * 送り手の IP。レート制限のキーに使う。
  *
- * 本番（App Hosting）では、App Hosting が付ける x-fah-client-ip を使う（Firebase のサポートが、これが送り手の IP だと案内している。公式の文書には載っていない）。
- * x-forwarded-for の左端は、送り手が自分で書いた値がそのまま残るので、偽って制限をすり抜けられる。
- * あいだに入る CDN・ロードバランサー・Cloud Run の段数も決まっていないので、右から数える方法も取らない。
- * x-fah-client-ip が無いとき（手元の next dev・next start）だけ、x-forwarded-for の左端を使う
+ * 本番（App Hosting）では、App Hosting が付ける x-fah-client-ip を使う。x-forwarded-for の左端は、送り手が書いた値がそのまま残るので偽れる。
+ * x-fah-client-ip は公式の文書に無いヘッダーで、次を前提にしている（2026-12 時点）。
+ *  - Firebase のサポートが、これが送り手の IP だと案内している。送り手が自分で付けた値は App Hosting が上書きする（ほかの利用者の観察で、文書は無い）
+ *  - Cloud Run の URL（*.run.app）に直接送ると、IAM で 403 になる。run.app を誰でも呼べる設定（allUsers に run.invoker）にすると、この前提は崩れる
+ * x-fah-client-ip が無い・IP の形でないときは、x-forwarded-for の左端を使う（手元の next dev・next start のとき）
  */
-export const clientIp = (req: Pick<NextRequest, "headers">) =>
-    req.headers.get("x-fah-client-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+export const clientIp = (req: Pick<NextRequest, "headers">) => {
+    const fah = req.headers.get("x-fah-client-ip")?.trim();
+    if (fah && isIP(fah)) return fah;
+    return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+};
