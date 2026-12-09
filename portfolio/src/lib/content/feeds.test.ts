@@ -1,7 +1,7 @@
 // src/lib/content/feeds.test.ts
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { parseFeed, parseOgImage, parseQiitaItems } from "./feeds";
+import { parseFeed, parseOgImage, parseQiitaItems, readHead } from "./feeds";
 
 /** ブログのタブに並べる記事の読み取り。`npm test` で動かす */
 
@@ -96,22 +96,63 @@ describe("parseQiitaItems", () => {
 });
 
 describe("parseOgImage", () => {
-    test("&amp; を & に戻す（Qiita の画像の URL は、&amp; のままでは 403 になる）", () => {
-        const html = '<head><meta property="og:image" content="https://qiita-user-contents.imgix.net/x?ixlib=rb-4.1.1&amp;w=1200&amp;s=abc"></head>';
-        assert.equal(parseOgImage(html), "https://qiita-user-contents.imgix.net/x?ixlib=rb-4.1.1&w=1200&s=abc");
+    const HOSTS = ["qiita-user-contents.imgix.net", "qiita.com"];
+
+    test("&amp; や数値の実体参照を & に戻す（Qiita の画像の URL は、&amp; のままでは 403 になる）", () => {
+        const html = '<head><meta property="og:image" content="https://qiita-user-contents.imgix.net/x?ixlib=rb-4.1.1&amp;w=1200&#38;s=abc"></head>';
+        assert.equal(parseOgImage(html, HOSTS), "https://qiita-user-contents.imgix.net/x?ixlib=rb-4.1.1&w=1200&s=abc");
     });
 
-    test("content が先でも、og:image:width などとは取り違えない", () => {
+    test("content が先でも読み、og:image:width や data-property とは取り違えない", () => {
         const html = [
             '<meta property="og:image:width" content="1200">',
-            "<meta content='https://example.com/a.png' property='og:image'>",
+            '<meta data-property="og:image" content="https://qiita.com/wrong.png">',
+            "<meta content='https://cdn.qiita.com/a.png' property='og:image'>",
         ].join("");
-        assert.equal(parseOgImage(html), "https://example.com/a.png");
+        assert.equal(parseOgImage(html, HOSTS), "https://cdn.qiita.com/a.png");
     });
 
-    test("無いとき・https でないときは null", () => {
-        assert.equal(parseOgImage("<head><title>x</title></head>"), null);
-        assert.equal(parseOgImage('<meta property="og:image" content="http://example.com/a.png">'), null);
-        assert.equal(parseOgImage('<meta property="og:image" content="javascript:alert(1)">'), null);
+    test("無いとき・https でないとき・許したホストの外のときは null", () => {
+        assert.equal(parseOgImage("<head><title>x</title></head>", HOSTS), null);
+        assert.equal(parseOgImage('<meta property="og:image" content="http://qiita.com/a.png">', HOSTS), null);
+        assert.equal(parseOgImage('<meta property="og:image" content="javascript:alert(1)">', HOSTS), null);
+        assert.equal(parseOgImage('<meta property="og:image" content="https://tracker.example/a.png">', HOSTS), null);
+    });
+});
+
+describe("readHead", () => {
+    const streamOf = (chunks: string[]) =>
+        new Response(
+            new ReadableStream({
+                start(controller) {
+                    for (const c of chunks) controller.enqueue(new TextEncoder().encode(c));
+                    controller.close();
+                },
+            })
+        );
+
+    test("</head> がチャンクの境目で分かれても、そこで読むのをやめる", async () => {
+        const text = await readHead(streamOf(["<html><head><title>x</title></he", "ad><body>", "本文はここから"]));
+        assert.ok(text.includes("</head>"));
+        assert.ok(!text.includes("本文はここから"));
+    });
+
+    test("上限を超えたら打ち切る", async () => {
+        const text = await readHead(streamOf(["<head>", "a".repeat(100), "b".repeat(100), "c".repeat(100)]), 150);
+        assert.ok(!text.includes("c"));
+    });
+
+    test("最後まで </head> が無ければ全部を返す（末尾の多バイト文字も欠けない）", async () => {
+        const bytes = new TextEncoder().encode("<meta>日本");
+        const res = new Response(
+            new ReadableStream({
+                start(controller) {
+                    controller.enqueue(bytes.slice(0, bytes.length - 1));
+                    controller.enqueue(bytes.slice(bytes.length - 1));
+                    controller.close();
+                },
+            })
+        );
+        assert.equal(await readHead(res), "<meta>日本");
     });
 });
