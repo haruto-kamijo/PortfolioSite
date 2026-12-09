@@ -6,58 +6,76 @@ import type { Locale } from "@/lib/i18n";
 import type { ConceptView } from "./types";
 
 /**
- * Studio Kasumi（ミニマル）。白と灰色だけ・細い文字・大きな余白。UI は控えめにして、写真を主役にする
+ * Studio Kasumi（朝もや）。霧の白の地に、鈍色の細い明朝。写真は上の方ほど霧に溶けるように淡くし、
+ * 朝日の橙は「日の光」（写真の中の光と、選んでいるタブの下線）だけに使う
  */
 
-const LIGHT = '"Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif';
+// 色の役（70:25:5）：霧の白 #e6ebee・鈍色 #3d4752・朝日の橙 #e3a477。弱い字の色 #4b5560 も、地の上で 4.5:1 を超える
+const MINCHO = '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif';
+const SANS = '"Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif';
 
 const Frame: ConceptView["Frame"] = ({ children, className = "" }) => (
-    <div className={`bg-[#fafaf9] font-light text-[#1c1917] ${className}`} style={{ fontFamily: LIGHT }}>
+    <div className={`bg-[#e6ebee] text-[#3d4752] ${className}`} style={{ fontFamily: SANS }}>
         {children}
     </div>
 );
 
-/** 写真の代わりの絵。灰色の濃淡で、海と空のような層を作る */
-const Photo = ({ className = "", tone = 0 }: { className?: string; tone?: number }) => {
+/** 写真の代わりの絵。海と空の層の上に、上から霧をかぶせる。sun を付けると朝日がにじむ */
+const Photo = ({ className = "", tone = 0, sun = false }: { className?: string; tone?: number; sun?: boolean }) => {
     const tones = [
-        "linear-gradient(180deg, #d6d3d1 0%, #e7e5e4 45%, #78716c 46%, #a8a29e 100%)",
-        "linear-gradient(160deg, #57534e 0%, #a8a29e 60%, #e7e5e4 100%)",
-        "radial-gradient(circle at 40% 35%, #f5f5f4 0 18%, #a8a29e 19% 100%)",
-        "linear-gradient(90deg, #292524 0 30%, #d6d3d1 30% 100%)",
-        "linear-gradient(200deg, #e7e5e4 0%, #78716c 100%)",
+        "linear-gradient(180deg, #f3f5f6 0%, #d6dde1 45%, #9aa6ae 62%, #b9c2c7 78%, #dfe5e9 100%)",
+        "linear-gradient(180deg, #eef1f2 0%, #b7c1c7 100%)",
+        "linear-gradient(180deg, #e1e6e9 0 35%, #7f8b94 35% 100%)",
+        "linear-gradient(200deg, #dfe4e6 0%, #8e989f 100%)",
+        "linear-gradient(180deg, #e9edef 0 55%, #a3aeb5 55% 100%)",
     ];
-    return <div className={className} style={{ background: tones[tone % tones.length] }} />;
+    return (
+        <div className={`relative overflow-hidden ${className}`} style={{ background: tones[tone % tones.length] }}>
+            <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-[#e6ebee] to-transparent" />
+            {sun && (
+                <div
+                    className="absolute left-[68%] top-[44%] h-12 w-12 rounded-full"
+                    style={{ background: "radial-gradient(circle, #f1c39f 0%, rgba(227,164,119,0.5) 45%, rgba(227,164,119,0) 70%)" }}
+                />
+            )}
+        </div>
+    );
 };
 
 const GlobalNav = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="global-nav" as="header" className="flex items-center justify-between px-8 py-6">
-            <p className="text-sm tracking-[0.5em]">KASUMI</p>
+        <Part id="global-nav" as="header" className="flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-10">
+            <p className="text-base tracking-[0.15em]" style={{ fontFamily: MINCHO }}>
+                Studio Kasumi
+            </p>
             <JumpNav
                 items={[
                     { label: t("作品", "Works"), target: "gallery" },
                     { label: t("紹介", "About"), target: "stats" },
                     { label: t("連絡", "Contact"), target: "form" },
                 ]}
-                className="flex gap-6 text-[11px] tracking-[0.2em]"
-                activeClassName="text-[#1c1917]"
-                inactiveClassName="text-[#a8a29e] hover:text-[#1c1917]"
+                className="flex gap-6 text-xs tracking-[0.15em]"
+                activeClassName="text-[#232a31]"
+                inactiveClassName="text-[#4b5560] hover:text-[#232a31]"
             />
         </Part>
     );
 };
 
 const Breadcrumb = ({ lang }: { lang: Locale }) => (
-    <Part id="breadcrumb" as="nav" className="px-8 text-[10px] tracking-[0.2em] text-[#a8a29e]">
-        {textFor(lang)("作品", "Works")} — <span className="text-[#1c1917]">{textFor(lang)("潮間帯", "Intertidal")}</span>
+    <Part id="breadcrumb" as="nav" className="px-6 text-[11px] tracking-[0.15em] text-[#4b5560] sm:px-10">
+        {textFor(lang)("作品", "Works")} — <span className="text-[#232a31]">{textFor(lang)("潮間帯", "Intertidal")}</span>
     </Part>
 );
 
 const CtaButton = ({ lang }: { lang: Locale }) => (
     <Part id="cta-button" as="span" className="inline-flex">
-        <JumpButton target="form" className="border-b border-[#1c1917] pb-1 text-xs tracking-[0.25em] hover:opacity-60">
-            {textFor(lang)("撮影のご相談", "Book a shoot")} →
+        <JumpButton
+            target="form"
+            className="rounded-full border border-[#3d4752] px-6 py-2.5 text-xs tracking-[0.2em] transition-colors hover:bg-[#3d4752] hover:text-[#eef1f2]"
+        >
+            {textFor(lang)("撮影のご相談", "Book a shoot")}
         </JumpButton>
     </Part>
 );
@@ -65,17 +83,24 @@ const CtaButton = ({ lang }: { lang: Locale }) => (
 const Hero = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="hero" as="section" className="px-8 pb-16 pt-12">
-            <p className="max-w-lg text-3xl leading-snug tracking-wide sm:text-4xl">
-                {t("潮が引いたあとの、", "Light, left behind")}
-                <br />
-                {t("光を撮っています。", "by the tide.")}
-            </p>
-            <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
-                <p className="max-w-xs text-xs leading-loose text-[#78716c]">
+        <Part id="hero" as="section" className="pb-14 pt-6">
+            {/* 霧の明るい上の方に見出しを置き、字が写真の濃いところにかからないようにする */}
+            <div className="relative">
+                <Photo className="aspect-[4/3] w-full sm:aspect-[21/9]" sun />
+                <p
+                    className="absolute left-6 top-6 text-3xl leading-relaxed text-[#2f3842] sm:left-10 sm:top-10 sm:text-4xl"
+                    style={{ fontFamily: MINCHO }}
+                >
+                    {t("潮が引いたあとの、", "Light, left behind")}
+                    <br />
+                    {t("光を撮っています。", "by the tide.")}
+                </p>
+            </div>
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-6 px-6 sm:px-10">
+                <p className="max-w-sm text-sm leading-[2.1]" style={{ fontFamily: MINCHO }}>
                     {t(
-                        "海辺の町を拠点に、風景とポートレートを撮影しています。",
-                        "Landscape and portrait photographer based in a seaside town."
+                        "霧の朝、引き潮の浜に立つ人と、残された水の光。海辺の町を拠点に、風景とポートレートを撮っています。",
+                        "Mornings in the fog: people on the beach at low tide, and the light in the water left behind. Landscape and portrait photographer based in a seaside town.",
                     )}
                 </p>
                 <CtaButton lang={lang} />
@@ -87,7 +112,7 @@ const Hero = ({ lang }: { lang: Locale }) => {
 const Tabs = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="tabs" as="nav" className="flex gap-6 px-8 text-[11px] tracking-[0.2em]">
+        <Part id="tabs" as="nav" className="flex flex-wrap gap-6 px-6 text-xs tracking-[0.15em] sm:px-10">
             <FilterTabs
                 items={[
                     { label: t("すべて", "All"), value: "all" },
@@ -95,16 +120,16 @@ const Tabs = ({ lang }: { lang: Locale }) => {
                     { label: t("人物", "Portrait"), value: "portrait" },
                     { label: t("広告", "Commercial"), value: "commercial" },
                 ]}
-                itemClassName="border-b pb-1"
-                activeClassName="border-[#1c1917]"
-                inactiveClassName="border-transparent text-[#a8a29e] hover:text-[#1c1917]"
+                itemClassName="border-b-2 pb-1"
+                activeClassName="border-[#e3a477] text-[#232a31]"
+                inactiveClassName="border-transparent text-[#4b5560] hover:text-[#232a31]"
             />
         </Part>
     );
 };
 
 const Tag = ({ label }: { label: string }) => (
-    <Part id="tag" as="span" className="text-[10px] tracking-[0.15em] text-[#a8a29e]">
+    <Part id="tag" as="span" className="text-[11px] tracking-[0.1em] text-[#4b5560]">
         {label}
     </Part>
 );
@@ -115,21 +140,21 @@ const Gallery = ({ lang }: { lang: Locale }) => {
     const portrait = { value: "portrait", label: t("人物", "Portrait") };
     const commercial = { value: "commercial", label: t("広告", "Commercial") };
     const items = [
-        { tone: 0, wide: true, title: t("潮間帯 I", "Intertidal I"), tag: landscape },
+        { tone: 0, wide: true, title: t("潮間帯 I", "Intertidal I"), tag: landscape, sun: true },
         { tone: 2, wide: false, title: t("灯台守", "Lighthouse keeper"), tag: portrait },
         { tone: 1, wide: false, title: t("霧の朝", "Morning fog"), tag: landscape },
-        { tone: 4, wide: false, title: t("網を繕う人", "Net mender"), tag: portrait },
-        { tone: 2, wide: false, title: t("浜の昼", "Noon on the beach"), tag: commercial },
-        { tone: 3, wide: true, title: t("防波堤", "Breakwater"), tag: landscape },
+        { tone: 3, wide: false, title: t("網を繕う人", "Net mender"), tag: portrait },
+        { tone: 4, wide: false, title: t("浜の昼", "Noon on the beach"), tag: commercial },
+        { tone: 0, wide: true, title: t("防波堤", "Breakwater"), tag: landscape },
     ];
-    // 横長と縦長を交互に置き、大きさの差でリズムを出す。上のタブで選んだ種類だけを出す（FilterScope）
+    // 横長と縦長を交互に置く。上のタブで選んだ種類だけを出す（FilterScope）
     return (
-        <Part id="gallery" className="grid grid-cols-2 gap-x-6 gap-y-8 px-8 py-10 sm:grid-cols-4">
+        <Part id="gallery" className="grid grid-cols-2 gap-x-5 gap-y-8 px-6 py-8 sm:grid-cols-4 sm:px-10">
             {items.map((item) => (
                 <FilterItem key={item.title} as="figure" value={item.tag.value} className={item.wide ? "col-span-2" : ""}>
-                    <Photo className={`w-full ${item.wide ? "aspect-[16/9]" : "aspect-[3/4]"}`} tone={item.tone} />
-                    <figcaption className="mt-2 flex items-baseline justify-between gap-2 text-[11px] tracking-[0.15em]">
-                        {item.title}
+                    <Photo className={`w-full ${item.wide ? "aspect-[16/9]" : "aspect-[3/4]"}`} tone={item.tone} sun={item.sun} />
+                    <figcaption className="mt-2 flex items-baseline justify-between gap-2 text-sm">
+                        <span style={{ fontFamily: MINCHO }}>{item.title}</span>
                         <Tag label={item.tag.label} />
                     </figcaption>
                 </FilterItem>
@@ -139,8 +164,8 @@ const Gallery = ({ lang }: { lang: Locale }) => {
 };
 
 const Pagination = () => (
-    <Part id="pagination" as="nav" className="flex items-center justify-between px-8 pb-12 text-[11px] tracking-[0.2em] text-[#a8a29e]">
-        <CounterPager total={6} activeClassName="text-[#1c1917]" inactiveClassName="text-[#a8a29e]" />
+    <Part id="pagination" as="nav" className="flex items-center justify-between px-6 pb-12 text-xs tracking-[0.15em] sm:px-10">
+        <CounterPager total={6} activeClassName="text-[#232a31]" inactiveClassName="text-[#4b5560]" />
     </Part>
 );
 
@@ -152,11 +177,13 @@ const Stats = ({ lang }: { lang: Locale }) => {
         { value: "8", label: t("回の個展", "solo shows") },
     ];
     return (
-        <Part id="stats" as="section" className="grid grid-cols-3 border-y border-[#e7e5e4] px-8 py-8">
+        <Part id="stats" as="section" className="mx-6 grid grid-cols-3 border-y border-[#c3ccd1] py-8 sm:mx-10">
             {items.map((item) => (
                 <div key={item.label}>
-                    <p className="text-3xl font-extralight">{item.value}</p>
-                    <p className="mt-1 text-[10px] tracking-[0.2em] text-[#a8a29e]">{item.label}</p>
+                    <p className="text-3xl" style={{ fontFamily: MINCHO }}>
+                        {item.value}
+                    </p>
+                    <p className="mt-1 text-[11px] tracking-[0.15em] text-[#4b5560]">{item.label}</p>
                 </div>
             ))}
         </Part>
@@ -173,7 +200,10 @@ const Accordion = ({ lang }: { lang: Locale }) => {
         },
         {
             title: t("雑誌・書籍", "Editorial"),
-            body: t("誌面の構成に合わせて、縦位置と横位置の両方を撮ります。", "We shoot both portrait and landscape frames to fit your layout."),
+            body: t(
+                "誌面の構成に合わせて、縦位置と横位置の両方を撮ります。",
+                "We shoot both portrait and landscape frames to fit your layout.",
+            ),
         },
         {
             title: t("広告", "Commercial"),
@@ -182,15 +212,23 @@ const Accordion = ({ lang }: { lang: Locale }) => {
     ];
     // 開け閉めは details に任せる（JavaScript が無くても動く）
     return (
-        <Part id="accordion" as="section" className="px-8 py-12">
+        <Part id="accordion" as="section" className="px-6 py-12 sm:px-10">
+            <p className="mb-2 text-[11px] tracking-[0.2em] text-[#4b5560]">{t("お受けしている仕事", "What we shoot")}</p>
             {items.map((item) => (
-                <details key={item.title} open={item.open} className="group border-b border-[#e7e5e4] py-4">
-                    <summary className="flex cursor-pointer list-none justify-between text-sm tracking-[0.1em] [&::-webkit-details-marker]:hidden">
+                <details key={item.title} open={item.open} className="group border-b border-[#c3ccd1] py-4">
+                    <summary
+                        className="flex cursor-pointer list-none justify-between text-base [&::-webkit-details-marker]:hidden"
+                        style={{ fontFamily: MINCHO }}
+                    >
                         {item.title}
-                        <span aria-hidden className="text-[#a8a29e] group-open:hidden">+</span>
-                        <span aria-hidden className="hidden text-[#a8a29e] group-open:inline">−</span>
+                        <span aria-hidden className="text-[#4b5560] group-open:hidden">
+                            +
+                        </span>
+                        <span aria-hidden className="hidden text-[#4b5560] group-open:inline">
+                            −
+                        </span>
                     </summary>
-                    <p className="mt-3 text-xs leading-loose text-[#78716c]">{item.body}</p>
+                    <p className="mt-3 text-sm leading-loose">{item.body}</p>
                 </details>
             ))}
         </Part>
@@ -204,29 +242,35 @@ const Form = ({ lang }: { lang: Locale }) => {
         { id: "studio-email", label: t("メール", "Email"), type: "email" },
         { id: "studio-message", label: t("ご相談の内容", "Message"), tall: true },
     ];
-    const input = "mt-2 w-full border-b border-[#d6d3d1] bg-transparent text-sm outline-none focus:border-[#1c1917]";
+    const input = "mt-2 w-full border-b border-[#8e989f] bg-transparent text-sm text-[#232a31] outline-none focus:border-[#3d4752]";
     return (
-        <Part id="form" as="section" className="px-8 pb-12">
+        <Part id="form" as="section" className="px-6 pb-12 sm:px-10">
+            <p className="mb-6 text-lg" style={{ fontFamily: MINCHO }}>
+                {t("撮影のご相談は、こちらから。", "Tell us about your shoot.")}
+            </p>
             <DemoForm
                 sentMessage={t("送信しました（見本なので、どこにも送っていません）", "Sent (this is a sample, so nothing was sent)")}
-                sentClassName="mt-4 text-right text-[11px] tracking-[0.15em] text-[#78716c]"
+                sentClassName="mt-4 text-right text-xs tracking-[0.1em]"
             >
                 <div className="grid gap-6 sm:grid-cols-2">
                     {fields.map((f) => (
                         <div key={f.id} className={f.tall ? "sm:col-span-2" : ""}>
-                            <label htmlFor={f.id} className="text-[10px] tracking-[0.2em] text-[#a8a29e]">
+                            <label htmlFor={f.id} className="text-[11px] tracking-[0.15em] text-[#4b5560]">
                                 {f.label}
                             </label>
                             {f.tall ? (
                                 <textarea id={f.id} required rows={3} className={`${input} resize-none`} />
                             ) : (
-                                <input id={f.id} type={f.type} required className={`${input} h-6`} />
+                                <input id={f.id} type={f.type} required className={`${input} h-7`} />
                             )}
                         </div>
                     ))}
                 </div>
                 <p className="mt-8 text-right">
-                    <button type="submit" className="bg-[#1c1917] px-8 py-3 text-[11px] tracking-[0.3em] text-[#fafaf9] hover:opacity-80">
+                    <button
+                        type="submit"
+                        className="rounded-full bg-[#3d4752] px-8 py-3 text-xs tracking-[0.25em] text-[#eef1f2] hover:bg-[#2f3842]"
+                    >
                         {t("送信", "Send")}
                     </button>
                 </p>
@@ -236,7 +280,11 @@ const Form = ({ lang }: { lang: Locale }) => {
 };
 
 const Footer = () => (
-    <Part id="footer" as="footer" className="flex flex-wrap justify-between gap-4 px-8 py-8 text-[10px] tracking-[0.2em] text-[#a8a29e]">
+    <Part
+        id="footer"
+        as="footer"
+        className="flex flex-wrap justify-between gap-4 px-6 py-8 text-[11px] tracking-[0.15em] text-[#4b5560] sm:px-10"
+    >
         <span>© Studio Kasumi</span>
         <span>Instagram — Mail</span>
     </Part>
@@ -292,7 +340,11 @@ export const studio: ConceptView = {
                 <Pagination />
             </div>
         ),
-        stats: Stats,
+        stats: ({ lang }) => (
+            <div className="py-6">
+                <Stats lang={lang} />
+            </div>
+        ),
         accordion: Accordion,
         form: ({ lang }) => (
             <div className="pt-8">

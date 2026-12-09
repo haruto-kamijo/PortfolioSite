@@ -6,14 +6,16 @@ import type { Locale } from "@/lib/i18n";
 import type { ConceptView } from "./types";
 
 /**
- * THE GRID（ブルータリズム）。太い黒の罫線・等幅フォント・蛍光イエロー。角は丸めず、影もずらしたベタ塗りにする
+ * THE GRID（切り貼りの ZINE）。わら半紙の地に、コピー機の黒で刷った紙片を貼る。
+ * 見出しは明朝と太いゴシックの切り抜きを混ぜ、赤ペンは「読む時間」の丸と見出しの下線だけに使う
  */
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Noto Sans Mono", monospace';
-const HEAVY = '"Arial Black", "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", sans-serif';
+// 色の役（70:25:5）：わら半紙 #ebe4d3・コピーの黒 #1a1a1a・赤ペン #c42b18。赤は地の上で 4.5:1 を超える濃さにしている
+const MINCHO = '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif';
+const HEAVY = '"Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif';
 
 const Frame: ConceptView["Frame"] = ({ children, className = "" }) => (
-    <div className={`bg-white text-[#111] ${className}`} style={{ fontFamily: MONO }}>
+    <div className={`bg-[#ebe4d3] text-[#1a1a1a] ${className}`} style={{ fontFamily: HEAVY }}>
         {children}
     </div>
 );
@@ -21,22 +23,19 @@ const Frame: ConceptView["Frame"] = ({ children, className = "" }) => (
 const Ticker = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     const items = [
-        t("速報：今夜 21 時から深夜ラジオ特番", "LIVE: late-night radio special at 9 p.m."),
+        t("今夜 21 時から深夜ラジオ特番", "Late-night radio special tonight at 9 p.m."),
         t("新連載「路地裏の建築」スタート", "New series: Back-alley architecture"),
         t("読者アンケート受付中", "Reader survey now open"),
     ];
     // 同じ列を2回並べて半分だけ動かすと、切れ目なく流れ続ける
     const row = items.map((item) => (
-        <span key={item} className="px-6">
-            ■ {item}
+        <span key={item} className="px-5">
+            → {item}
         </span>
     ));
     return (
         // 動きを減らす設定では流さず、2回目の列を隠して横にスクロールして読めるようにする
-        <Part
-            id="ticker"
-            className="overflow-hidden border-b-[3px] border-[#111] bg-[#ffe500] py-1.5 text-xs font-bold motion-reduce:overflow-x-auto"
-        >
+        <Part id="ticker" className="overflow-hidden bg-[#1a1a1a] py-1.5 text-xs text-[#ebe4d3] motion-reduce:overflow-x-auto">
             <div className="flex w-max animate-marquee whitespace-nowrap motion-reduce:animate-none">
                 {row}
                 <span aria-hidden className="contents motion-reduce:hidden">
@@ -51,17 +50,29 @@ const GlobalNav = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     // 見本のページには各部門のページが無いので、押すと選んだ見た目だけが変わる
     return (
-        <Part id="global-nav" as="header" className="flex flex-wrap items-stretch justify-between border-b-[3px] border-[#111]">
-            <p className="px-4 py-3 text-2xl tracking-tighter" style={{ fontFamily: HEAVY }}>
+        <Part
+            id="global-nav"
+            as="header"
+            className="mx-4 flex flex-wrap items-end justify-between gap-2 border-b-[3px] border-[#1a1a1a] pb-2 pt-4"
+        >
+            <p className="text-2xl font-black tracking-tight">
                 THE GRID
+                <span className="ml-1.5 text-xs font-bold" style={{ fontFamily: MINCHO }}>
+                    vol.48
+                </span>
             </p>
             <JumpNav
-                items={[{ label: t("ニュース", "NEWS") }, { label: t("カルチャー", "CULTURE") }, { label: t("音楽", "MUSIC") }, { label: t("街", "CITY") }]}
+                items={[
+                    { label: t("ニュース", "News") },
+                    { label: t("カルチャー", "Culture") },
+                    { label: t("音楽", "Music") },
+                    { label: t("街", "City") },
+                ]}
                 defaultIndex={1}
-                className="flex text-xs font-bold"
-                itemClassName="flex items-center border-l-[3px] border-[#111] px-3"
-                activeClassName="bg-[#111] text-[#ffe500]"
-                inactiveClassName="hover:bg-[#ffe500]"
+                className="flex flex-wrap text-xs"
+                itemClassName="px-1.5 py-1"
+                activeClassName="font-bold underline decoration-[#c42b18] decoration-2 underline-offset-4"
+                inactiveClassName="hover:underline"
             />
         </Part>
     );
@@ -70,12 +81,12 @@ const GlobalNav = ({ lang }: { lang: Locale }) => {
 const Breadcrumb = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="breadcrumb" as="nav" className="px-4 pt-4 text-[11px]">
-            <span className="underline">{t("ホーム", "HOME")}</span>
-            <span className="px-2">/</span>
-            <span className="underline">{t("カルチャー", "CULTURE")}</span>
-            <span className="px-2">/</span>
-            <span className="bg-[#111] px-1 text-white">{t("特集", "FEATURES")}</span>
+        <Part id="breadcrumb" as="nav" className="px-4 pt-3 text-[11px]">
+            <span className="underline">{t("ホーム", "Home")}</span>
+            <span className="px-1.5">→</span>
+            <span className="underline">{t("カルチャー", "Culture")}</span>
+            <span className="px-1.5">→</span>
+            <span className="font-bold">{t("特集", "Features")}</span>
         </Part>
     );
 };
@@ -84,14 +95,14 @@ const Badge = ({ lang, kind = "breaking" }: { lang: Locale; kind?: "breaking" | 
     <Part
         id="badge"
         as="span"
-        className={`inline-block px-1.5 py-0.5 text-[10px] font-bold ${kind === "breaking" ? "bg-[#ff3b1f] text-white" : "border-2 border-[#111]"}`}
+        className={`inline-block px-1.5 py-0.5 text-[10px] font-bold ${kind === "breaking" ? "bg-[#1a1a1a] text-[#ebe4d3]" : "border border-[#1a1a1a]"}`}
     >
-        {kind === "breaking" ? textFor(lang)("速報", "BREAKING") : "PR"}
+        {kind === "breaking" ? textFor(lang)("速報", "Breaking") : textFor(lang)("広告 PR", "Ad · PR")}
     </Part>
 );
 
 const Tag = ({ label }: { label: string }) => (
-    <Part id="tag" as="span" className="inline-block border-2 border-[#111] px-1.5 text-[10px] font-bold">
+    <Part id="tag" as="span" className="inline-block border-b border-dashed border-[#1a1a1a] text-[11px]" style={{ fontFamily: MINCHO }}>
         #{label}
     </Part>
 );
@@ -100,53 +111,69 @@ const CtaButton = ({ lang }: { lang: Locale }) => (
     <Part id="cta-button" as="span" className="inline-flex">
         <JumpButton
             target="card"
-            className="border-[3px] border-[#111] bg-[#ffe500] px-5 py-2.5 text-sm font-bold shadow-[5px_5px_0_#111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_#111]"
+            className="-rotate-1 bg-[#1a1a1a] px-5 py-3 text-sm font-bold text-[#ebe4d3] shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-transform hover:rotate-0"
         >
-            {textFor(lang)("特集を読む →", "READ THE STORY →")}
+            {textFor(lang)("特集を読む →", "Read the story →")}
         </JumpButton>
     </Part>
 );
 
-/** 写真の代わりの絵。網点とベタの四角だけで作る */
-const Photo = ({ className = "", tone = 0 }: { className?: string; tone?: number }) => {
-    const fills = ["bg-[#111]", "bg-[#ff3b1f]", "bg-[#ffe500]", "bg-[#d4d4d4]"];
-    return (
-        <div className={`relative overflow-hidden border-[3px] border-[#111] ${fills[tone % fills.length]} ${className}`}>
-            <div
-                className="absolute inset-0 opacity-30"
-                style={{ backgroundImage: "radial-gradient(#fff 1.2px, transparent 1.2px)", backgroundSize: "8px 8px" }}
-            />
-            <div className="absolute bottom-3 left-3 h-1/2 w-1/3 border-[3px] border-[#111] bg-white" />
-        </div>
-    );
-};
+/** 写真の代わりの絵。白黒コピーした写真のように、灰の地に網点を重ねる */
+const Photo = ({ className = "" }: { className?: string }) => (
+    <div className={`relative overflow-hidden bg-[#8f8a80] ${className}`}>
+        <div
+            className="absolute inset-0 opacity-60"
+            style={{ backgroundImage: "radial-gradient(#1a1a1a 1.1px, transparent 1.3px)", backgroundSize: "5px 5px" }}
+        />
+        <div className="absolute bottom-0 left-[12%] h-3/5 w-1/4 bg-[#1a1a1a]/70" />
+        <div className="absolute bottom-0 right-[18%] h-4/5 w-1/5 bg-[#1a1a1a]/50" />
+    </div>
+);
 
 const Hero = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="hero" as="section" className="grid gap-5 p-4 sm:grid-cols-2">
-            <Photo className="aspect-[4/3]" />
-            <div className="flex flex-col justify-between gap-4">
-                <div>
-                    <div className="flex flex-wrap gap-1.5">
-                        <Badge lang={lang} />
-                        <Tag label={t("建築", "architecture")} />
-                        <Tag label={t("夜の街", "nightlife")} />
-                    </div>
-                    <p className="mt-3 text-3xl leading-none tracking-tight sm:text-4xl" style={{ fontFamily: HEAVY }}>
-                        {t("眠らない路地の、", "THE ALLEYS")}
+        <Part id="hero" as="section" className="px-4 py-6">
+            <div className="flex flex-wrap items-center gap-2">
+                <Badge lang={lang} />
+                <Tag label={t("建築", "architecture")} />
+                <Tag label={t("夜の街", "nightlife")} />
+            </div>
+            {/* 切り抜いた文字を貼ったような見出し。読み上げでは1つの見出しとして続けて読む */}
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-2 leading-tight">
+                <span className="-rotate-2 bg-[#1a1a1a] px-2 py-0.5 text-3xl font-black text-[#ebe4d3] sm:text-4xl">
+                    {t("眠らない", "THE ALLEYS")}
+                </span>
+                <span className="rotate-1 bg-white px-2 py-0.5 text-3xl font-black sm:text-4xl" style={{ fontFamily: MINCHO }}>
+                    {t("路地の、", "that never")}
+                </span>
+                <span className="-rotate-1 border-b-4 border-[#c42b18] bg-white px-2 text-3xl font-black sm:text-4xl">
+                    {t("設計図。", "sleep.")}
+                </span>
+            </p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:items-end">
+                <div className="relative">
+                    <Photo className="aspect-[16/10] rotate-[0.6deg]" />
+                    {/* 赤ペンの丸。通勤の数分で読めるかを、写真より先に目に入れる */}
+                    <span
+                        className="absolute -bottom-3 -right-2 rotate-[-8deg] rounded-full border-2 border-[#c42b18] bg-[#ebe4d3] px-3 py-2 text-center text-sm font-black leading-tight text-[#c42b18]"
+                        style={{ fontFamily: MINCHO }}
+                    >
+                        {t("8分で", "8-min")}
                         <br />
-                        {t("設計図。", "THAT NEVER SLEEP.")}
-                    </p>
-                    <p className="mt-3 text-xs leading-relaxed">
-                        {t(
-                            "高架下に生まれた24時間の商店街。誰が線を引いたのでもない街の、見えない設計を読み解く。",
-                            "A 24-hour arcade under the tracks. Reading the hidden plan of a street nobody designed."
-                        )}
-                    </p>
+                        {t("読めます", "read")}
+                    </span>
                 </div>
                 <div>
-                    <CtaButton lang={lang} />
+                    <p className="text-sm leading-loose" style={{ fontFamily: MINCHO }}>
+                        {t(
+                            "高架下に生まれた24時間の商店街。誰が線を引いたのでもない街の、見えない設計を読み解く。書いたのは、その路地に10年住む編集部員。",
+                            "A 24-hour arcade under the tracks. Reading the hidden plan of a street nobody designed, by an editor who has lived there for ten years.",
+                        )}
+                    </p>
+                    <div className="mt-4">
+                        <CtaButton lang={lang} />
+                    </div>
                 </div>
             </div>
         </Part>
@@ -156,17 +183,17 @@ const Hero = ({ lang }: { lang: Locale }) => {
 const Tabs = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="tabs" as="nav" className="mx-4 mt-4 flex overflow-x-auto border-[3px] border-[#111] text-xs font-bold">
+        <Part id="tabs" as="nav" className="mx-4 mt-6 flex overflow-x-auto border-b-[3px] border-[#1a1a1a] text-xs">
             <FilterTabs
                 items={[
-                    { label: t("すべて", "ALL"), value: "all" },
-                    { label: t("特集", "FEATURES"), value: "features" },
-                    { label: t("インタビュー", "INTERVIEWS"), value: "interviews" },
-                    { label: t("コラム", "COLUMNS"), value: "columns" },
+                    { label: t("すべて", "All"), value: "all" },
+                    { label: t("特集", "Features"), value: "features" },
+                    { label: t("インタビュー", "Interviews"), value: "interviews" },
+                    { label: t("コラム", "Columns"), value: "columns" },
                 ]}
-                itemClassName="flex-1 whitespace-nowrap border-[#111] px-3 py-2 text-center [&:not(:first-child)]:border-l-[3px]"
-                activeClassName="bg-[#ffe500]"
-                inactiveClassName="hover:bg-[#ffe500]/40"
+                itemClassName="whitespace-nowrap px-3 py-2"
+                activeClassName="bg-[#1a1a1a] font-bold text-[#ebe4d3]"
+                inactiveClassName="hover:bg-white/60"
             />
         </Part>
     );
@@ -175,39 +202,59 @@ const Tabs = ({ lang }: { lang: Locale }) => {
 /** カードの記事の種類。上のタブで絞り込む（FilterScope） */
 const CARD_KINDS = ["interviews", "features", "columns"];
 
+/**
+ * 目次の1行のような記事のカード。写真を小さくして横に並べ、スクロールせずに見える見出しの数を増やす
+ */
 const Card = ({ lang, index }: { lang: Locale; index: number }) => {
     const t = textFor(lang);
     const items = [
-        { title: t("レコード店の店主が選ぶ、真夜中の10枚", "10 midnight records, picked by a shop owner"), tag: t("音楽", "music") },
-        { title: t("取り壊し前の銭湯で、最後の一番風呂", "The last first bath before demolition"), tag: t("街", "city"), pr: false },
-        { title: t("自転車で巡る、看板建築の通り", "Cycling past the signboard buildings"), tag: t("建築", "architecture"), pr: true },
+        {
+            page: 4,
+            title: t("レコード店の店主が選ぶ、真夜中の10枚", "10 midnight records, picked by a shop owner"),
+            tag: t("音楽", "music"),
+            min: 6,
+        },
+        { page: 9, title: t("取り壊し前の銭湯で、最後の一番風呂", "The last first bath before demolition"), tag: t("街", "city"), min: 5 },
+        {
+            page: 14,
+            title: t("自転車で巡る、看板建築の通り", "Cycling past the signboard buildings"),
+            tag: t("建築", "architecture"),
+            min: 4,
+            pr: true,
+        },
     ];
     const item = items[index % items.length];
     return (
-        <Part id="card" as="article" className="border-[3px] border-[#111] bg-white shadow-[5px_5px_0_#111]">
-            <Photo className="aspect-[16/9] border-0 border-b-[3px]" tone={index + 1} />
-            <div className="space-y-2 p-3">
-                <div className="flex flex-wrap gap-1.5">
+        <Part
+            id="card"
+            as="article"
+            className={`flex gap-3 border-b border-dashed border-[#1a1a1a] py-3 ${item.pr ? "bg-white/50 px-2" : ""}`}
+        >
+            <span className="w-10 shrink-0 pt-0.5 text-sm font-black">p.{item.page}</span>
+            <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold leading-snug">{item.title}</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
                     {item.pr && <Badge lang={lang} kind="pr" />}
                     <Tag label={item.tag} />
-                </div>
-                <p className="text-sm font-bold leading-snug">{item.title}</p>
+                    <span>{t(`${item.min}分`, `${item.min} min`)}</span>
+                </p>
             </div>
+            <Photo className="h-14 w-20 shrink-0 grayscale" />
         </Part>
     );
 };
 
 const Pagination = ({ lang }: { lang: Locale }) => (
-    <Part id="pagination" as="nav" className="flex justify-center gap-0 px-4 py-8 text-xs font-bold">
+    <Part id="pagination" as="nav" className="flex justify-center px-4 py-8 text-xs">
         <NumberPager
             total={12}
             initial={2}
             prevLabel={textFor(lang)("前のページ", "Previous page")}
             nextLabel={textFor(lang)("次のページ", "Next page")}
             // 真ん中のページでは9つ並ぶので、狭いスマホ（360px）でも収まる大きさにする
-            itemClassName="flex h-8 min-w-8 items-center justify-center border-[3px] border-[#111] px-1.5 [&:not(:first-child)]:-ml-[3px]"
-            activeClassName="bg-[#111] text-[#ffe500]"
-            inactiveClassName="bg-white hover:bg-[#ffe500] aria-disabled:text-[#111]/30 aria-disabled:hover:bg-white"
+            itemClassName="flex h-8 min-w-8 items-center justify-center px-1.5"
+            activeClassName="rounded-full border-2 border-[#c42b18] font-black"
+            inactiveClassName="hover:underline aria-disabled:text-[#1a1a1a]/40 aria-disabled:hover:no-underline"
         />
     </Part>
 );
@@ -215,13 +262,19 @@ const Pagination = ({ lang }: { lang: Locale }) => (
 const Newsletter = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="newsletter" as="section" className="mx-4 mb-8 border-[3px] border-[#111] bg-[#ffe500] p-4">
-            <p className="text-lg leading-none" style={{ fontFamily: HEAVY }}>
-                {t("毎週金曜、街の話を。", "CITY STORIES, EVERY FRIDAY.")}
+        <Part id="newsletter" as="section" className="mx-4 mb-10 -rotate-[0.6deg] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
+            <p className="text-lg font-black" style={{ fontFamily: MINCHO }}>
+                {t("毎週金曜、街の話を。", "City stories, every Friday.")}
+            </p>
+            <p className="mt-1 text-[11px]">
+                {t("帰りの電車で読める分だけ、メールで届けます。", "Just enough for the ride home, by email.")}
             </p>
             <DemoForm
-                className="mt-3 flex flex-wrap"
-                sentMessage={t("購読を受け付けました（見本なので、どこにも送っていません）", "SUBSCRIBED (THIS IS A SAMPLE, NOTHING WAS SENT)")}
+                className="mt-3 flex flex-wrap items-end gap-2"
+                sentMessage={t(
+                    "購読を受け付けました（見本なので、どこにも送っていません）",
+                    "Subscribed (this is a sample, so nothing was sent)",
+                )}
                 sentClassName="mt-2 w-full text-[11px] font-bold"
             >
                 <input
@@ -229,10 +282,10 @@ const Newsletter = ({ lang }: { lang: Locale }) => {
                     required
                     aria-label={t("メールアドレス", "Email address")}
                     placeholder="you@example.com"
-                    className="min-w-0 flex-1 rounded-none border-[3px] border-[#111] bg-white px-3 py-2 text-xs text-[#111] outline-none placeholder:text-[#111]/50 focus:bg-[#fffbd6]"
+                    className="min-w-[12rem] flex-1 border-0 border-b-2 border-[#1a1a1a] bg-transparent px-1 py-2 text-sm text-[#1a1a1a] outline-none placeholder:text-[#1a1a1a]/50 focus:border-[#c42b18]"
                 />
-                <button type="submit" className="-ml-[3px] border-[3px] border-[#111] bg-[#111] px-4 py-2 text-xs font-bold text-[#ffe500] hover:bg-[#333]">
-                    {t("購読", "SUBSCRIBE")}
+                <button type="submit" className="bg-[#1a1a1a] px-4 py-2.5 text-xs font-bold text-[#ebe4d3] hover:bg-[#333]">
+                    {t("購読", "Subscribe")}
                 </button>
             </DemoForm>
         </Part>
@@ -242,18 +295,16 @@ const Newsletter = ({ lang }: { lang: Locale }) => {
 const Footer = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="footer" as="footer" className="border-t-[3px] border-[#111] bg-[#111] px-4 py-6 text-white">
-            <p className="text-4xl leading-none tracking-tighter text-[#ffe500]" style={{ fontFamily: HEAVY }}>
-                THE GRID
-            </p>
+        <Part id="footer" as="footer" className="bg-[#1a1a1a] px-4 py-6 text-[#ebe4d3]">
+            <p className="text-3xl font-black tracking-tight">THE GRID</p>
             <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
-                {[t("編集部について", "ABOUT"), t("広告掲載", "ADVERTISE"), t("プライバシー", "PRIVACY"), "RSS"].map((item) => (
+                {[t("編集部について", "About"), t("広告掲載", "Advertise"), t("プライバシー", "Privacy"), "RSS"].map((item) => (
                     <li key={item} className="underline">
                         {item}
                     </li>
                 ))}
             </ul>
-            <p className="mt-4 text-[10px] text-white/50">© THE GRID MAGAZINE</p>
+            <p className="mt-4 text-[10px] text-[#ebe4d3]/70">© THE GRID MAGAZINE</p>
         </Part>
     );
 };
@@ -261,21 +312,24 @@ const Footer = ({ lang }: { lang: Locale }) => {
 const Page: ConceptView["Page"] = ({ lang }) => (
     <Frame>
         <Ticker lang={lang} />
-        <GlobalNav lang={lang} />
-        <Breadcrumb lang={lang} />
-        <Hero lang={lang} />
-        <FilterScope>
-            <Tabs lang={lang} />
-            <div className="grid gap-5 p-4 pt-6 sm:grid-cols-3">
-                {[0, 1, 2].map((i) => (
-                    <FilterItem key={i} value={CARD_KINDS[i]}>
-                        <Card lang={lang} index={i} />
-                    </FilterItem>
-                ))}
-            </div>
-        </FilterScope>
-        <Pagination lang={lang} />
-        <Newsletter lang={lang} />
+        {/* 広い画面でも、冊子を開いたくらいの幅に収める */}
+        <div className="mx-auto max-w-4xl">
+            <GlobalNav lang={lang} />
+            <Breadcrumb lang={lang} />
+            <Hero lang={lang} />
+            <FilterScope>
+                <Tabs lang={lang} />
+                <div className="px-4 pt-1">
+                    {[0, 1, 2].map((i) => (
+                        <FilterItem key={i} value={CARD_KINDS[i]}>
+                            <Card lang={lang} index={i} />
+                        </FilterItem>
+                    ))}
+                </div>
+            </FilterScope>
+            <Pagination lang={lang} />
+            <Newsletter lang={lang} />
+        </div>
         <Footer lang={lang} />
     </Frame>
 );
@@ -299,7 +353,7 @@ export const magazine: ConceptView = {
             </div>
         ),
         tag: ({ lang }) => (
-            <div className="flex gap-1.5 p-6">
+            <div className="flex gap-3 p-6">
                 <Tag label={textFor(lang)("建築", "architecture")} />
                 <Tag label={textFor(lang)("夜の街", "nightlife")} />
             </div>
@@ -315,7 +369,7 @@ export const magazine: ConceptView = {
             </div>
         ),
         card: ({ lang }) => (
-            <div className="max-w-xs p-6">
+            <div className="max-w-md p-6">
                 <Card lang={lang} index={2} />
             </div>
         ),
