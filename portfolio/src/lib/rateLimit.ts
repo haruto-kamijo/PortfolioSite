@@ -53,10 +53,17 @@ export const createRateLimiter = (windowMs: number, max: number, { countRejected
  * x-fah-client-ip は公式の文書に無いヘッダーで、次を前提にしている（2026-12 時点）。
  *  - Firebase のサポートが、これが送り手の IP だと案内している。送り手が自分で付けた値は App Hosting が上書きする（ほかの利用者の観察で、文書は無い）
  *  - Cloud Run の URL（*.run.app）に直接送ると、IAM で 403 になる。run.app を誰でも呼べる設定（allUsers に run.invoker）にすると、この前提は崩れる
- * x-fah-client-ip が無い・IP の形でないときは、x-forwarded-for の左端を使う（手元の next dev・next start のとき）
+ * x-fah-client-ip が無い・IP の形でないときは、x-forwarded-for の左端を使う（手元の next dev・next start のとき）。
+ * 本番（Cloud Run の上。K_SERVICE がある）で無いときは、App Hosting が付けなくなったとみて、ログに 1 回だけ警告を出す
  */
+let warnedMissingFahIp = false;
+
 export const clientIp = (req: Pick<NextRequest, "headers">) => {
     const fah = req.headers.get("x-fah-client-ip")?.trim();
     if (fah && isIP(fah)) return fah;
+    if (process.env.K_SERVICE && !warnedMissingFahIp) {
+        warnedMissingFahIp = true;
+        console.warn("[rateLimit] x-fah-client-ip が無いか IP の形でないため、偽れる x-forwarded-for の左端を使います");
+    }
     return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 };
