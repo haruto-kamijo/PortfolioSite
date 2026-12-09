@@ -66,13 +66,13 @@ const Hero = ({ lang }: { lang: Locale }) => {
             <div className="mb-6">
                 <Badge lang={lang} />
             </div>
-            <h1
+            <p
                 className={`font-black leading-[0.95] tracking-tight ${
                     lang === "ja" ? "text-[clamp(3.25rem,13vw,8.5rem)]" : "text-[clamp(2.5rem,9vw,6rem)]"
                 }`}
             >
                 {FESTIVAL_NAME[lang]}
-            </h1>
+            </p>
             <p className="mt-6 text-[clamp(1.5rem,5vw,2.75rem)] font-black tabular-nums tracking-tight" style={{ fontFamily: NUMERALS }}>
                 {FESTIVAL_DATES[lang]}
             </p>
@@ -124,7 +124,7 @@ const Card = ({ lang, show }: { lang: Locale; show: Show }) => (
             <div>
                 <Tag>{GENRES[show.genre][lang]}</Tag>
             </div>
-            <h3 className="mt-5 text-3xl font-black leading-tight">{show.title[lang]}</h3>
+            <p className="mt-5 text-3xl font-black leading-tight">{show.title[lang]}</p>
             <p className="mt-2 text-xs">{show.company[lang]}</p>
             <div className="mt-auto pt-8">
                 <p className="flex items-center gap-2 text-sm font-black">
@@ -138,7 +138,8 @@ const Card = ({ lang, show }: { lang: Locale; show: Show }) => (
                     type="button"
                     className="mt-3 border-b-2 border-current pb-0.5 text-xs font-bold tracking-widest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                 >
-                    {textFor(lang)("詳しく見る", "Details")} →
+                    {textFor(lang)("詳しく見る", "Details")}
+                    <span className="sr-only">{lang === "ja" ? `：${show.title[lang]}` : `: ${show.title[lang]}`}</span> →
                 </button>
             </div>
         </div>
@@ -147,7 +148,7 @@ const Card = ({ lang, show }: { lang: Locale; show: Show }) => (
 
 const PricingTable = ({ lang }: { lang: Locale }) => (
     <Part id="pricing-table" as="section" className="px-5 py-12">
-        <h2 className="mb-6 text-2xl font-black tracking-tight">{textFor(lang)("チケット", "Tickets")}</h2>
+        <p className="mb-6 text-2xl font-black tracking-tight">{textFor(lang)("チケット", "Tickets")}</p>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {TICKETS.map((ticket) => (
                 <li
@@ -167,7 +168,7 @@ const PricingTable = ({ lang }: { lang: Locale }) => (
 
 const Accordion = ({ lang }: { lang: Locale }) => (
     <Part id="accordion" as="section" className="px-5 py-12">
-        <h2 className="mb-6 text-2xl font-black tracking-tight">{textFor(lang)("よくある質問", "FAQ")}</h2>
+        <p className="mb-6 text-2xl font-black tracking-tight">{textFor(lang)("よくある質問", "FAQ")}</p>
         <div className="border-t-2 border-[#14284b]">
             {FAQ.map((item) => (
                 <details key={item.q.en} className="group border-b-2 border-[#14284b]">
@@ -215,7 +216,7 @@ const Page: ConceptView["Page"] = ({ lang }) => (
         <GlobalNav lang={lang} />
         <Hero lang={lang} />
         <section className="px-5 pb-12">
-            <h2 className="mb-6 text-2xl font-black tracking-tight">{textFor(lang)("演目", "Shows")}</h2>
+            <p className="mb-6 text-2xl font-black tracking-tight">{textFor(lang)("演目", "Shows")}</p>
             <FilterScope>
                 <Tabs lang={lang} />
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -19,6 +19,8 @@ const PAGES = [
     "/catalog/saas",
     "/catalog/magazine",
     "/catalog/studio",
+    "/catalog/fest-poster",
+    "/catalog/fest-timetable",
     "/catalog/parts",
 ];
 

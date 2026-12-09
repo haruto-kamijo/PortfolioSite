@@ -64,7 +64,7 @@ const Sign = ({ lang }: { lang: Locale }) => (
 );
 
 const Badge = ({ lang }: { lang: Locale }) => (
-    <Part id="badge" as="span" className="inline-block border border-[#f3a64b] px-1.5 text-[11px] leading-5 text-[#f3a64b]">
+    <Part id="badge" as="span" className="inline-block border border-[#f3a64b] px-1.5 text-[11px] leading-5 text-[#ede3cf]">
         {textFor(lang)("秋だけ", "Autumn")}
     </Part>
 );
@@ -142,7 +142,7 @@ const Hero = ({ lang }: { lang: Locale }) => {
                             <Label>{t("定休日", "Closed")}</Label>
                         </dt>
                         <dd className="mt-1 text-xl sm:text-2xl">{t("水曜日", "Wednesdays")}</dd>
-                        <dd className="mt-0.5 text-xs text-[#a39c8e]">{t("祝日は開けます", "Open on public holidays")}</dd>
+                        <dd className="mt-0.5 text-xs text-[#a39c8e]">{t("祝日でも、水曜はお休みです", "Closed on Wednesdays, holidays included")}</dd>
                     </div>
                 </dl>
                 <div className="mt-6">

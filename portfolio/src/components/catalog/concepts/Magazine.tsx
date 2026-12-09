@@ -10,7 +10,7 @@ import type { ConceptView } from "./types";
  * 見出しは明朝と太いゴシックの切り抜きを混ぜ、赤ペンは「読む時間」の丸と見出しの下線だけに使う
  */
 
-// 色の役（70:25:5）：わら半紙 #ebe4d3・コピーの黒 #1a1a1a・赤ペン #c42b18。赤は地の上で 4.5:1 を超える濃さにしている
+// 色の役（70:25:5）：わら半紙 #ebe4d3・コピーの黒 #1a1a1a・赤ペン #b82816。赤は地の上で 4.5:1 を超える濃さにしている
 const MINCHO = '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif';
 const HEAVY = '"Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif';
 
@@ -71,7 +71,7 @@ const GlobalNav = ({ lang }: { lang: Locale }) => {
                 defaultIndex={1}
                 className="flex flex-wrap text-xs"
                 itemClassName="px-1.5 py-1"
-                activeClassName="font-bold underline decoration-[#c42b18] decoration-2 underline-offset-4"
+                activeClassName="font-bold underline decoration-[#b82816] decoration-2 underline-offset-4"
                 inactiveClassName="hover:underline"
             />
         </Part>
@@ -111,7 +111,7 @@ const CtaButton = ({ lang }: { lang: Locale }) => (
     <Part id="cta-button" as="span" className="inline-flex">
         <JumpButton
             target="card"
-            className="-rotate-1 bg-[#1a1a1a] px-5 py-3 text-sm font-bold text-[#ebe4d3] shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-transform hover:rotate-0"
+            className="bg-[#1a1a1a] px-5 py-3 text-sm font-bold text-[#ebe4d3] shadow-[0_1px_2px_rgba(0,0,0,0.3)] hover:bg-[#333]"
         >
             {textFor(lang)("特集を読む →", "Read the story →")}
         </JumpButton>
@@ -147,7 +147,7 @@ const Hero = ({ lang }: { lang: Locale }) => {
                 <span className="rotate-1 bg-white px-2 py-0.5 text-3xl font-black sm:text-4xl" style={{ fontFamily: MINCHO }}>
                     {t("路地の、", "that never")}
                 </span>
-                <span className="-rotate-1 border-b-4 border-[#c42b18] bg-white px-2 text-3xl font-black sm:text-4xl">
+                <span className="-rotate-1 border-b-4 border-[#b82816] bg-white px-2 text-3xl font-black sm:text-4xl">
                     {t("設計図。", "sleep.")}
                 </span>
             </p>
@@ -156,7 +156,7 @@ const Hero = ({ lang }: { lang: Locale }) => {
                     <Photo className="aspect-[16/10] rotate-[0.6deg]" />
                     {/* 赤ペンの丸。通勤の数分で読めるかを、写真より先に目に入れる */}
                     <span
-                        className="absolute -bottom-3 -right-2 rotate-[-8deg] rounded-full border-2 border-[#c42b18] bg-[#ebe4d3] px-3 py-2 text-center text-sm font-black leading-tight text-[#c42b18]"
+                        className="absolute -bottom-3 -right-2 rotate-[-8deg] rounded-full border-2 border-[#b82816] bg-[#ebe4d3] px-3 py-2 text-center text-sm font-black leading-tight text-[#b82816]"
                         style={{ fontFamily: MINCHO }}
                     >
                         {t("8分で", "8-min")}
@@ -253,7 +253,7 @@ const Pagination = ({ lang }: { lang: Locale }) => (
             nextLabel={textFor(lang)("次のページ", "Next page")}
             // 真ん中のページでは9つ並ぶので、狭いスマホ（360px）でも収まる大きさにする
             itemClassName="flex h-8 min-w-8 items-center justify-center px-1.5"
-            activeClassName="rounded-full border-2 border-[#c42b18] font-black"
+            activeClassName="rounded-full border-2 border-[#b82816] font-black"
             inactiveClassName="hover:underline aria-disabled:text-[#1a1a1a]/40 aria-disabled:hover:no-underline"
         />
     </Part>
@@ -262,32 +262,36 @@ const Pagination = ({ lang }: { lang: Locale }) => (
 const Newsletter = ({ lang }: { lang: Locale }) => {
     const t = textFor(lang);
     return (
-        <Part id="newsletter" as="section" className="mx-4 mb-10 -rotate-[0.6deg] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
-            <p className="text-lg font-black" style={{ fontFamily: MINCHO }}>
-                {t("毎週金曜、街の話を。", "City stories, every Friday.")}
-            </p>
-            <p className="mt-1 text-[11px]">
-                {t("帰りの電車で読める分だけ、メールで届けます。", "Just enough for the ride home, by email.")}
-            </p>
-            <DemoForm
-                className="mt-3 flex flex-wrap items-end gap-2"
-                sentMessage={t(
-                    "購読を受け付けました（見本なので、どこにも送っていません）",
-                    "Subscribed (this is a sample, so nothing was sent)",
-                )}
-                sentClassName="mt-2 w-full text-[11px] font-bold"
-            >
-                <input
-                    type="email"
-                    required
-                    aria-label={t("メールアドレス", "Email address")}
-                    placeholder="you@example.com"
-                    className="min-w-[12rem] flex-1 border-0 border-b-2 border-[#1a1a1a] bg-transparent px-1 py-2 text-sm text-[#1a1a1a] outline-none placeholder:text-[#1a1a1a]/50 focus:border-[#c42b18]"
-                />
-                <button type="submit" className="bg-[#1a1a1a] px-4 py-2.5 text-xs font-bold text-[#ebe4d3] hover:bg-[#333]">
-                    {t("購読", "Subscribe")}
-                </button>
-            </DemoForm>
+        <Part id="newsletter" as="section" className="relative mx-4 mb-10 p-4">
+            {/* 傾けるのは紙片（背景）だけ。字と入力欄はまっすぐに置き、読む・押すの邪魔をしない */}
+            <div aria-hidden className="absolute inset-0 -rotate-[0.6deg] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]" />
+            <div className="relative">
+                <p className="text-lg font-black" style={{ fontFamily: MINCHO }}>
+                    {t("毎週金曜、街の話を。", "City stories, every Friday.")}
+                </p>
+                <p className="mt-1 text-[11px]">
+                    {t("帰りの電車で読める分だけ、メールで届けます。", "Just enough for the ride home, by email.")}
+                </p>
+                <DemoForm
+                    className="mt-3 flex flex-wrap items-end gap-2"
+                    sentMessage={t(
+                        "購読を受け付けました（見本なので、どこにも送っていません）",
+                        "Subscribed (this is a sample, so nothing was sent)",
+                    )}
+                    sentClassName="mt-2 w-full text-[11px] font-bold"
+                >
+                    <input
+                        type="email"
+                        required
+                        aria-label={t("メールアドレス", "Email address")}
+                        placeholder="you@example.com"
+                        className="min-w-[12rem] flex-1 border-0 border-b-2 border-[#1a1a1a] bg-transparent px-1 py-2 text-sm text-[#1a1a1a] outline-none placeholder:text-[#1a1a1a]/50 focus:border-[#b82816]"
+                    />
+                    <button type="submit" className="bg-[#1a1a1a] px-4 py-2.5 text-xs font-bold text-[#ebe4d3] hover:bg-[#333]">
+                        {t("購読", "Subscribe")}
+                    </button>
+                </DemoForm>
+            </div>
         </Part>
     );
 };

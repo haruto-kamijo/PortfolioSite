@@ -7,7 +7,7 @@ import type { ConceptView } from "./types";
 
 /**
  * Studio Kasumi（朝もや）。霧の白の地に、鈍色の細い明朝。写真は上の方ほど霧に溶けるように淡くし、
- * 朝日の橙は「日の光」（写真の中の光と、選んでいるタブの下線）だけに使う
+ * 朝日の橙は「日の光」（写真の中の光）だけに使う。選んでいるタブは、鈍色の下線と太字で示す
  */
 
 // 色の役（70:25:5）：霧の白 #e6ebee・鈍色 #3d4752・朝日の橙 #e3a477。弱い字の色 #4b5560 も、地の上で 4.5:1 を超える
@@ -121,7 +121,7 @@ const Tabs = ({ lang }: { lang: Locale }) => {
                     { label: t("広告", "Commercial"), value: "commercial" },
                 ]}
                 itemClassName="border-b-2 pb-1"
-                activeClassName="border-[#e3a477] text-[#232a31]"
+                activeClassName="border-[#3d4752] font-bold text-[#232a31]"
                 inactiveClassName="border-transparent text-[#4b5560] hover:text-[#232a31]"
             />
         </Part>
@@ -242,7 +242,7 @@ const Form = ({ lang }: { lang: Locale }) => {
         { id: "studio-email", label: t("メール", "Email"), type: "email" },
         { id: "studio-message", label: t("ご相談の内容", "Message"), tall: true },
     ];
-    const input = "mt-2 w-full border-b border-[#8e989f] bg-transparent text-sm text-[#232a31] outline-none focus:border-[#3d4752]";
+    const input = "mt-2 w-full border-b border-[#6b7680] bg-transparent text-sm text-[#232a31] outline-none focus:border-[#3d4752]";
     return (
         <Part id="form" as="section" className="px-6 pb-12 sm:px-10">
             <p className="mb-6 text-lg" style={{ fontFamily: MINCHO }}>

@@ -57,10 +57,9 @@ export default async function CatalogConceptPage(props: Props) {
     const prev = CATALOG_CONCEPT_IDS[(index - 1 + CATALOG_CONCEPT_IDS.length) % CATALOG_CONCEPT_IDS.length];
     const next = CATALOG_CONCEPT_IDS[(index + 1) % CATALOG_CONCEPT_IDS.length];
 
-    // コンセプトから作り直した見本では、流派の代わりにターゲットとコンセプトを出す（下の direction）
+    // コンセプトは下の direction（ターゲット・コンセプト・色の役）で出す
     const facts = [
         { label: t.purpose, value: pick(concept.purpose, lang) },
-        ...(concept.direction ? [] : [{ label: t.style, value: pick(concept.style, lang) }]),
         { label: t.font, value: pick(concept.font, lang) },
     ];
     const direction = concept.direction;
@@ -102,7 +101,7 @@ export default async function CatalogConceptPage(props: Props) {
                                 {direction.colors.map((c) => (
                                     <li key={c.hex} className="flex items-center gap-1.5">
                                         <span className="h-3 w-3 rounded-full border border-white/20" style={{ background: c.hex }} />
-                                        {pick(c.name, lang)} {c.share}%<span className="font-mono text-[10px] text-slate-500">{c.hex}</span>
+                                        {pick(c.name, lang)} {c.share}%<span className="font-mono text-[10px] text-slate-400">{c.hex}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -118,19 +117,6 @@ export default async function CatalogConceptPage(props: Props) {
                         <dd className="mt-1 text-slate-200">{f.value}</dd>
                     </div>
                 ))}
-                {!direction && (
-                    <div>
-                        <dt className="tracking-[0.2em] text-cyan-100/60">{t.palette}</dt>
-                        <dd className="mt-1 flex gap-2">
-                            {concept.palette.map((color) => (
-                                <span key={color} className="flex items-center gap-1 font-mono text-[10px] text-slate-400">
-                                    <span className="h-3.5 w-3.5 rounded-full border border-white/20" style={{ background: color }} />
-                                    {color}
-                                </span>
-                            ))}
-                        </dd>
-                    </div>
-                )}
             </dl>
 
             <CatalogViewer
@@ -164,7 +150,7 @@ export default async function CatalogConceptPage(props: Props) {
                         {t.optionsLead}
                         {t.optionsImageNote && <span className="text-slate-400"> {t.optionsImageNote}</span>}
                     </p>
-                    <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <ul className={`mt-6 grid grid-cols-2 gap-4 ${direction.options.length === 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
                         {direction.options.map((option) => {
                             const src = `/catalog/options/${direction.optionsImageId ?? id}-${option.id}.webp`;
                             return (
@@ -178,13 +164,14 @@ export default async function CatalogConceptPage(props: Props) {
                                     >
                                         <Image
                                             src={src}
-                                            alt={`${pick(option.name, lang)}${option.chosen ? `（${t.optionChosen}）` : ""}`}
+                                            alt={`${pick(option.name, lang)}${option.chosen ? (lang === "ja" ? `（${t.optionChosen}）` : ` (${t.optionChosen})`) : ""}`}
                                             width={600}
                                             height={1240}
                                             sizes="(min-width: 640px) 25vw, 50vw"
                                             unoptimized
                                             className="h-auto w-full"
                                         />
+                                        <span className="sr-only">{t.optionOpenLarge}</span>
                                     </a>
                                     <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-white">
                                         {pick(option.name, lang)}

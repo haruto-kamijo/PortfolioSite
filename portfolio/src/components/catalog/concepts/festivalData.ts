@@ -12,10 +12,10 @@ export const FESTIVAL_DATES: Localized = { ja: "2027.3.19 — 3.28", en: "Mar 19
 
 export type VenueId = "warehouse" | "kaze" | "pier";
 
-export const VENUES: Record<VenueId, { name: Localized; color: string }> = {
-    warehouse: { name: { ja: "第一倉庫ホール", en: "Warehouse Hall" }, color: "#14284b" },
-    kaze: { name: { ja: "海風劇場", en: "Kaze Theatre" }, color: "#d23a2e" },
-    pier: { name: { ja: "桟橋ステージ", en: "Pier Stage" }, color: "#f2c230" },
+export const VENUES: Record<VenueId, { name: Localized }> = {
+    warehouse: { name: { ja: "第一倉庫ホール", en: "Warehouse Hall" } },
+    kaze: { name: { ja: "海風劇場", en: "Kaze Theatre" } },
+    pier: { name: { ja: "桟橋ステージ", en: "Pier Stage" } },
 };
 
 export type GenreId = "drama" | "solo" | "reading" | "family";
@@ -110,16 +110,21 @@ export const SHOWS: Show[] = [
     },
 ];
 
-/** 公演日の曜日（2027年3月） */
-export const WEEKDAYS: Record<number, Localized> = {
-    19: { ja: "金", en: "Fri" },
-    20: { ja: "土", en: "Sat" },
-    21: { ja: "日", en: "Sun" },
-    22: { ja: "月", en: "Mon" },
-};
+const WEEKDAY_NAMES: Localized[] = [
+    { ja: "日", en: "Sun" },
+    { ja: "月", en: "Mon" },
+    { ja: "火", en: "Tue" },
+    { ja: "水", en: "Wed" },
+    { ja: "木", en: "Thu" },
+    { ja: "金", en: "Fri" },
+    { ja: "土", en: "Sat" },
+];
 
-/** 番組表型で日付のタブにする日 */
-export const TIMETABLE_DAYS = [20, 21, 22] as const;
+/** 2027年3月のその日の曜日 */
+export const weekdayOf = (day: number): Localized => WEEKDAY_NAMES[new Date(Date.UTC(2027, 2, day)).getUTCDay()];
+
+/** 番組表型で日付のタブにする日。公演のある日をすべて、日付の順に並べる（ポスター型と同じ内容を見せるため） */
+export const TIMETABLE_DAYS: number[] = [...new Set(SHOWS.flatMap((show) => show.runs.map((run) => run.day)))].sort((a, b) => a - b);
 
 /** 演目の日程。最初の日と最後の日をつなぐ（例：3.19–3.21）。1日だけなら、その日だけ */
 export const dateRange = (show: Show) => {
@@ -141,7 +146,7 @@ export const TICKETS: { name: Localized; price: string; note: Localized; highlig
     {
         name: { ja: "高校生以下", en: "High school and under" },
         price: "¥1,000",
-        note: { ja: "当日券のみ同額", en: "Same price on the day" },
+        note: { ja: "当日券も同額", en: "Same price on the day" },
     },
     {
         name: { ja: "3演目セット", en: "Three-show set" },

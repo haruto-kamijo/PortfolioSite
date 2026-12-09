@@ -3,7 +3,7 @@ import React from "react";
 import { FilterItem, FilterScope, FilterTabs, JumpButton, JumpNav } from "@/components/catalog/Interactive";
 import { Part, textFor } from "@/components/catalog/Part";
 import type { Locale } from "@/lib/i18n";
-import { FAQ, FESTIVAL_DATES, FESTIVAL_NAME, TICKETS, TIMETABLE_DAYS, VENUES, WEEKDAYS, runsOnDay, type VenueId } from "./festivalData";
+import { FAQ, FESTIVAL_DATES, FESTIVAL_NAME, TICKETS, TIMETABLE_DAYS, VENUES, runsOnDay, weekdayOf, type VenueId } from "./festivalData";
 import { FlagLine, GOTHIC, NUMERALS, VenueFlag } from "./festivalTheme";
 import type { ConceptView } from "./types";
 
@@ -73,11 +73,11 @@ const Hero = ({ lang }: { lang: Locale }) => {
     return (
         <Part id="hero" as="section" className="grid gap-6 border-b border-[#14284b] px-5 py-8 sm:grid-cols-[1fr_auto] sm:items-end">
             <div>
-                <h1
+                <p
                     className={`font-black leading-tight tracking-tight ${lang === "ja" ? "text-3xl sm:text-5xl" : "text-3xl sm:text-4xl"}`}
                 >
                     {FESTIVAL_NAME[lang]}
-                </h1>
+                </p>
                 <p className="mt-2 text-lg font-bold tabular-nums" style={{ fontFamily: NUMERALS }}>
                     {FESTIVAL_DATES[lang]}
                 </p>
@@ -102,8 +102,11 @@ const Hero = ({ lang }: { lang: Locale }) => {
     );
 };
 
+/** 開いたときに選んでおく日。全日程を並べると長いので、最初の日だけを見せる */
+const FIRST_DAY = String(TIMETABLE_DAYS[0]);
+
 const dayLabel = (day: number, lang: Locale) => {
-    const weekday = WEEKDAYS[day]?.[lang] ?? "";
+    const weekday = weekdayOf(day)[lang];
     return lang === "ja" ? `3/${day}（${weekday}）` : `3/${day} (${weekday})`;
 };
 
@@ -114,6 +117,7 @@ const Tabs = ({ lang }: { lang: Locale }) => (
                 { label: textFor(lang)("すべて", "All"), value: "all" },
                 ...TIMETABLE_DAYS.map((d) => ({ label: dayLabel(d, lang), value: String(d) })),
             ]}
+            initial={FIRST_DAY}
             itemClassName="border-2 border-[#14284b] px-2.5 py-2 text-xs font-bold tracking-normal tabular-nums sm:px-4 sm:tracking-wider"
             activeClassName="bg-[#14284b] text-[#fbfaf6]"
             inactiveClassName="hover:bg-[#14284b]/10"
@@ -127,7 +131,7 @@ const DaySchedule = ({ day, lang }: { day: number; lang: Locale }) => {
     const rows = runsOnDay(day);
     return (
         <div>
-            <h3 className="py-4 text-sm font-bold tabular-nums">{dayLabel(day, lang)}</h3>
+            <p className="py-4 text-sm font-bold tabular-nums">{dayLabel(day, lang)}</p>
             <ul className="border-t border-[#14284b]">
                 {rows.map(({ show, run }) => (
                     <li
@@ -165,8 +169,8 @@ const DaySchedule = ({ day, lang }: { day: number; lang: Locale }) => {
 
 const Timetable = ({ lang }: { lang: Locale }) => (
     <Part id="timetable" as="section" className="px-5 py-8">
-        <h2 className="mb-4 text-xl font-bold tracking-tight">{textFor(lang)("日程", "Schedule")}</h2>
-        <FilterScope>
+        <p className="mb-4 text-xl font-bold tracking-tight">{textFor(lang)("日程", "Schedule")}</p>
+        <FilterScope initial={FIRST_DAY}>
             <Tabs lang={lang} />
             {TIMETABLE_DAYS.map((day) => (
                 <FilterItem key={day} value={String(day)}>
@@ -179,7 +183,7 @@ const Timetable = ({ lang }: { lang: Locale }) => (
 
 const PricingTable = ({ lang }: { lang: Locale }) => (
     <Part id="pricing-table" as="section" className="border-t border-[#14284b] px-5 py-10">
-        <h2 className="mb-4 text-xl font-bold tracking-tight">{textFor(lang)("チケット", "Tickets")}</h2>
+        <p className="mb-4 text-xl font-bold tracking-tight">{textFor(lang)("チケット", "Tickets")}</p>
         <ul className="border-t border-[#14284b]">
             {TICKETS.map((ticket) => (
                 <li
@@ -199,7 +203,7 @@ const PricingTable = ({ lang }: { lang: Locale }) => (
 
 const Accordion = ({ lang }: { lang: Locale }) => (
     <Part id="accordion" as="section" className="border-t border-[#14284b] px-5 py-10">
-        <h2 className="mb-4 text-xl font-bold tracking-tight">{textFor(lang)("よくある質問", "FAQ")}</h2>
+        <p className="mb-4 text-xl font-bold tracking-tight">{textFor(lang)("よくある質問", "FAQ")}</p>
         <div className="border-t border-[#14284b]">
             {FAQ.map((item) => (
                 <details key={item.q.en} className="group border-b border-[#14284b]/25">

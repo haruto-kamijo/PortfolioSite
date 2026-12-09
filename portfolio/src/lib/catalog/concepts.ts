@@ -3,7 +3,7 @@
 import type { Localized, LocalizedList } from "@/lib/i18n";
 
 /**
- * デザインカタログの見本のページ。目的の違う架空のサイトを、それぞれ別の見た目の流派で作っている。
+ * デザインカタログの見本のページ。目的の違う架空のサイトを、それぞれターゲットとコンセプトを決めてから作っている。
  * ページの中身は components/catalog/concepts にあり、ここは一覧や見出しに出す説明だけを持つ。
  * どれも実在しないサイトで、URL には予約済みの .example を使う
  */
@@ -67,7 +67,7 @@ export type CatalogConcept = {
     domain: string;
     /** どんな目的のサイトか */
     purpose: Localized;
-    /** 見た目の流派 */
+    /** コンセプト（見た目の方向） */
     style: Localized;
     summary: Localized;
     font: Localized;
@@ -210,7 +210,7 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             colors: [
                 { hex: "#2a2d33", name: { ja: "アスファルト（地）", en: "Asphalt (ground)" }, share: 70 },
                 { hex: "#f2f2ef", name: { ja: "白線（字・線）", en: "Road line (text, lines)" }, share: 25 },
-                { hex: "#f5c518", name: { ja: "黄（今日動くものだけ）", en: "Yellow (what moves today only)" }, share: 5 },
+                { hex: "#f5c518", name: { ja: "黄（今日動くもの・主な操作）", en: "Yellow (what moves today, main actions)" }, share: 5 },
             ],
             options: [
                 {
@@ -256,14 +256,14 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             points: {
                 ja: [
                     "最初の画面に、人ごとの車線を置く。誰が・何を・期限までどこまで進んだかを、札の位置で見せる。表の行を読まなくても遅れが分かることを、説明より先に見せる。",
-                    "黄は「今日動くもの」だけに使う：今日が期限の仕事と、主な操作のボタン。画面の 5% ほどに抑える。",
+                    "黄は「今日動くもの」と主な操作にだけ使う：今日が期限の仕事、主な操作のボタン、おすすめの料金の枠と印、入力中の欄。画面の 5% ほどに抑える。",
                     "状態を色だけで伝えない。札に「今日まで」「金曜まで」「着」と書き、着いた仕事は線だけの札にする。進み具合は読み上げ用の文でも添える。",
                     "実績の数字は並べず、乗り換えの手間と値段を事実として並べる（取り込みは1回・通知は朝1通・1人 月500円）。上司に説明するとき、そのまま使える形にする。",
                     "2つ目の行き先は「上司への説明資料」。費用・乗り換えの手間・やめるときの書き出し方を1冊にまとめ、メールで受け取れるようにする。",
                 ],
                 en: [
                     "The first screen shows a lane per person. Who is doing what, and how close it is to the deadline, shows in where each card sits. It shows that delays are visible without reading rows before saying so.",
-                    "Yellow is used only for what moves today: work due today and the main button. It stays around 5% of the screen.",
+                    "Yellow is used only for what moves today and the main actions: work due today, the main button, the recommended plan's border and label, and the focused field. It stays around 5% of the screen.",
                     "State never relies on color alone. Cards say “due today”, “due Fri” or “arrived”, and arrived work becomes an outlined card. Progress is also given as text for screen readers.",
                     "Instead of usage figures, the page lists switching effort and price as facts (one import, one morning message, ¥500 per user a month), in a form the lead can repeat to their manager.",
                     "The second destination is “Business case for your manager”: cost, switching effort and how to export if you stop, in one document sent by email.",
@@ -299,7 +299,7 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             en: "Pieces printed in photocopier black, pasted on newsprint. Headlines mix cut-out serif and heavy sans, and a red pen circles how many minutes each story takes.",
         },
         font: { ja: "明朝体と太いゴシック体", en: "Serif with heavy sans-serif" },
-        palette: ["#ebe4d3", "#1a1a1a", "#c42b18"],
+        palette: ["#ebe4d3", "#1a1a1a", "#b82816"],
         direction: {
             target: {
                 ja: "街のカルチャーが好きな 20 代の通勤者。行き帰りの電車でスマホを開き、数分で今週読む記事を選ぶ。",
@@ -313,7 +313,7 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             colors: [
                 { hex: "#ebe4d3", name: { ja: "わら半紙（地）", en: "Newsprint (ground)" }, share: 70 },
                 { hex: "#1a1a1a", name: { ja: "コピーの黒（字・紙片）", en: "Photocopy black (text, pieces)" }, share: 25 },
-                { hex: "#c42b18", name: { ja: "赤ペン（書き込みだけ）", en: "Red pen (markings only)" }, share: 5 },
+                { hex: "#b82816", name: { ja: "赤ペン（書き込みだけ）", en: "Red pen (markings only)" }, share: 5 },
             ],
             options: [
                 {
@@ -474,14 +474,14 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
                 ja: [
                     "名前の「霞」から、霧の朝の海をコンセプトにした。写真の上の方を霧の白に溶かし、ページの地と写真の境目をぼかす。",
                     "見出しは写真の明るい上の方に置き、字が写真の濃いところにかからないようにする。字は純黒でなく鈍色にして、霧の地から浮きすぎないようにする。",
-                    "朝日の橙は「日の光」だけに使う：写真の中の光と、選んでいるタブの下線。字の色には使わない。",
+                    "朝日の橙は「日の光」だけに使う：写真の中の光。字や印の色には使わず、選んでいるタブは鈍色の下線と太字で示す（霧の白の上では橙の線が見えにくいため）。",
                     "作品は風景・人物・広告で絞り込めるようにし、依頼する人が自分の企画に近い分野だけを見られるようにする。",
                     "「お受けしている仕事」に分野ごとの進め方と期間（下見から納品まで約三週間など）を書き、連絡のフォームまで同じ柔らかい調子のまま続ける。",
                 ],
                 en: [
                     "From the name Kasumi (mist), the concept is the sea on a foggy morning. The top of each photo dissolves into mist white, blurring the edge between page and photo.",
                     "The headline sits in the light upper part of the photo so text never crosses its darker areas. Text is slate grey rather than black, so it does not jump off the misty ground.",
-                    "Dawn orange is used only for sunlight: the light inside the photo and the underline of the selected tab. It is never a text color.",
+                    "Dawn orange is used only for sunlight: the light inside the photos. It is never used for text or markers; the selected tab gets a slate underline and bold type, because an orange line is hard to see on mist white.",
                     "Work can be filtered into landscape, portrait and commercial, so commissioners see only the kind closest to their project.",
                     "“What we shoot” gives the process and timing for each kind of work (about three weeks from scouting to delivery, for example), and the contact form keeps the same soft tone.",
                 ],
@@ -513,7 +513,7 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
         name: { ja: "港まち演劇祭（ポスター型）", en: "Minato Stage Festival (poster type)" },
         domain: "minato-stage.example",
         purpose: { ja: "演劇祭の公式サイト", en: "Theatre festival website" },
-        style: { ja: "港の旗・ポスター型（演目が主役）", en: "Harbor flags, poster type (the shows lead)" },
+        style: { ja: "港の旗・演目が主役", en: "Harbor flags, shows first" },
         summary: {
             ja: "帆の白の地に紺の極太ゴシック、旗の赤を差し色に。上端に信号旗の帯を張り、演目カードには会場の旗を掲げる。",
             en: "Heavy navy sans-serif on sail white with a flag-red accent. A strip of signal flags runs along the top, and each show card flies its venue's flag.",
@@ -532,8 +532,9 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             },
             colors: [
                 { hex: "#fbfaf6", name: { ja: "帆の白（地）", en: "Sail white (ground)" }, share: 70 },
-                { hex: "#14284b", name: { ja: "紺（字・罫線）", en: "Navy (text, rules)" }, share: 25 },
-                { hex: "#d23a2e", name: { ja: "旗の赤（予約・選択の印）", en: "Flag red (booking, selection)" }, share: 5 },
+                { hex: "#14284b", name: { ja: "紺（字・罫線）", en: "Navy (text, rules)" }, share: 23 },
+                { hex: "#d23a2e", name: { ja: "旗の赤（主な操作・選択の印）", en: "Flag red (main actions, selection)" }, share: 5 },
+                { hex: "#f2c230", name: { ja: "旗の黄（旗と帯の飾りだけ）", en: "Flag yellow (flags and strip only)" }, share: 2 },
             ],
             options: [
                 {
@@ -580,14 +581,14 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             points: {
                 ja: [
                     "港の祭りを、船を信号旗で飾る「満船飾」にたとえた。錨や波の絵は使わず、旗の色と形だけで港らしさを出す。",
-                    "旗の赤は、予約のボタン・選んでいるタブの下線・前売の札だけに使う。旗の黄は旗と帯の飾りだけにし、字の色にはしない（白い地では字の対比が足りないため）。",
+                    "旗の赤は、「演目を見る」のボタン・選んでいるタブとナビの下線・前売の札だけに使う（会場の旗の柄は別）。旗の黄は旗と帯の飾りだけにし、字の色にはしない（白い地では字の対比が足りないため）。",
                     "演目カードは、上端に会場の旗を掲げ、ジャンル・題名・出演団体の順に置き、会場と日程を下端にそろえる。並べて見比べるときに、目が動く場所が決まる。",
                     "会場の旗は色だけでなく柄（無地・縦の二分・斜めの二分）も変え、会場名の文字も必ず添える。白黒で見ても会場が分かる。",
                     "指す（フォーカスする）とカードが紺の地に反転する。色だけに頼らないよう、反転中も文字の太さと下線は変えない。",
                 ],
                 en: [
                     "The festival is likened to dressing ships overall with signal flags. No anchors or waves: the harbor feel comes from flag colors and shapes alone.",
-                    "Flag red is used only for the booking button, the selected tab's underline and the on-sale badge. Flag yellow appears only in flags and the strip, never as text, because it lacks contrast on white.",
+                    "Flag red is used only for the “See the shows” button, the underlines of the selected tab and nav item, and the on-sale badge (venue flag patterns aside). Flag yellow appears only in flags and the strip, never as text, because it lacks contrast on white.",
                     "Cards fly the venue's flag at the top, then run genre, title and company, with venue and dates aligned at the bottom so the eye knows where to land.",
                     "Venue flags differ in pattern (solid, vertical split, diagonal split) as well as color, and the venue name is always written, so venues read in grayscale too.",
                     "On hover or focus the card flips to navy. Weight and underline stay the same so the state is not carried by color alone.",
@@ -606,8 +607,8 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
                     label: { ja: "Dublin Theatre Festival", en: "Dublin Theatre Festival" },
                     href: "https://www.100archive.com/projects/dublin-theatre-festival-website-2",
                     note: {
-                        ja: "制作側（Bureau Bonanza）の原文は、色や画像を開催期だけに使い、通年は白黒の文字中心にした、と説明している。実物（2026年版）を開くと、青1色で、番組カードが「会場名・題名・クレジット・会場と日程」の順に並び、日程が下端にそろっていた（制作記録の2023年版とは別の版）。ここから借りたのは、色を1色に絞って文字の強弱で階層を作る点と、日程を下端にそろえる点。開催期ごとに色を替える仕組みは使っていない。",
-                        en: "The producers (Bureau Bonanza) say color and imagery are used only during the festival, with a black-and-white type-led scheme year-round. The live 2026 site (a different edition from the 2023 write-up) uses one blue, with cards ordered venue, title, credit, then venue and dates aligned at the bottom. We borrowed the single-color hierarchy and the bottom-aligned dates. We did not borrow the per-season color swap.",
+                        ja: "制作側（Bureau Bonanza）の原文は、色や画像を開催期だけに使い、通年は白黒の文字中心にした、と説明している。実物（dublintheatrefestival.ie の 2026 年版、2026-12-01 に開いて確認）では、青1色で、番組カードが「劇場名・題名・クレジット・会場と日程」の順に並び、日程が下端にそろっていた（制作記録の2023年版とは別の版）。ここから借りたのは、色を1色に絞って文字の強弱で階層を作る点と、日程を下端にそろえる点。開催期ごとに色を替える仕組みは使っていない。",
+                        en: "The producers (Bureau Bonanza) say color and imagery are used only during the festival, with a black-and-white type-led scheme year-round. The live 2026 site (dublintheatrefestival.ie, viewed 2026-12-01; a different edition from the 2023 write-up) uses one blue, with cards ordered theatre, title, credit, then venue and dates aligned at the bottom. We borrowed the single-color hierarchy and the bottom-aligned dates. We did not borrow the per-season color swap.",
                     },
                 },
             ],
@@ -618,7 +619,7 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
         name: { ja: "港まち演劇祭（番組表型）", en: "Minato Stage Festival (timetable type)" },
         domain: "minato-stage.example",
         purpose: { ja: "演劇祭の公式サイト", en: "Theatre festival website" },
-        style: { ja: "港の旗・番組表型（日時が主役）", en: "Harbor flags, timetable type (dates and times lead)" },
+        style: { ja: "港の旗・日時が主役", en: "Harbor flags, times first" },
         summary: {
             ja: "ポスター型と同じ「港の旗」で、日付ごとに時刻順の表を組む。会場は旗の色と柄と名前で示し、時刻は太い欧文の数字でそろえる。",
             en: "The same harbor-flag concept as the poster type, with one time-ordered table per day. Venues are shown by flag color, pattern and name, and times are set in bold, aligned Latin numerals.",
@@ -637,8 +638,9 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
             },
             colors: [
                 { hex: "#fbfaf6", name: { ja: "帆の白（地）", en: "Sail white (ground)" }, share: 70 },
-                { hex: "#14284b", name: { ja: "紺（字・罫線）", en: "Navy (text, rules)" }, share: 25 },
-                { hex: "#d23a2e", name: { ja: "旗の赤（予約・選択の印）", en: "Flag red (booking, selection)" }, share: 5 },
+                { hex: "#14284b", name: { ja: "紺（字・罫線）", en: "Navy (text, rules)" }, share: 23 },
+                { hex: "#d23a2e", name: { ja: "旗の赤（主な操作・選択の印）", en: "Flag red (main actions, selection)" }, share: 5 },
+                { hex: "#f2c230", name: { ja: "旗の黄（旗と帯の飾りだけ）", en: "Flag yellow (flags and strip only)" }, share: 2 },
             ],
             options: [
                 {
@@ -709,8 +711,8 @@ export const CATALOG_CONCEPTS: Record<CatalogConceptId, CatalogConcept> = {
                     label: { ja: "Landestheater Detmold", en: "Landestheater Detmold" },
                     href: "https://www.red-dot.org/de/project/landestheater-detmold-41181",
                     note: {
-                        ja: "制作側（m.i.r. media）の原文は、利用者の関心が公演カレンダーに集まっているという調査結果から、カレンダーを中心のナビゲーションにして、メニューを減らした、と説明している。実物の画面は、開いても描画が固まって取得できず、確かめられていない（未確認）。ここでは、原文の「カレンダーを主役にする」という判断だけを使い、見た目は参考にしていない。",
-                        en: "The producers (m.i.r. media) say research showed visitors focus on the event calendar, so the calendar became the central navigation with a reduced menu. We could not capture the live site (it froze when opened), so its appearance is unverified. Only the decision to make the calendar the lead is used; its look is not referenced.",
+                        ja: "Red Dot の紹介文（制作は m.i.r. media）は、利用者の関心が公演カレンダーに集まっているという調査結果から、カレンダーを中心のナビゲーションにして、メニューを減らした、と説明している。実物の画面は、開いても描画が固まって取得できず、確かめられていない（未確認）。ここでは、原文の「カレンダーを主役にする」という判断だけを使い、見た目は参考にしていない。",
+                        en: "Red Dot's project page (design by m.i.r. media) says research showed visitors focus on the event calendar, so the calendar became the central navigation with a reduced menu. We could not capture the live site (it froze when opened), so its appearance is unverified. Only the decision to make the calendar the lead is used; its look is not referenced.",
                     },
                 },
             ],
