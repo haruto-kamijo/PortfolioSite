@@ -8,7 +8,7 @@ import type { PortfolioItem } from "./types";
 
 /**
  * Zenn・note の RSS と Qiita の API から、ブログのタブに並べる記事を作る（サーバー専用）。
- * Qiita の RSS（Atom）は直近の 4 本ほどしか載らない（2026-12 に確かめた）ので、Qiita は API（/api/v2/users/:id/items。認証なしで 1 時間 60 回まで）から読む
+ * Qiita の RSS（Atom）は直近の 4 本ほどしか載らない（2026-12 に確かめた）ので、Qiita は API（/api/v2/users/:id/items）から読む
  *
  * 記事を出すたびに登録しなくても載るようにするためのもの。
  * 配信元（RSS・API）は1時間ごとに読み直す。読めなかった配信元は飛ばし、ほかの記事だけで表示する
@@ -138,6 +138,16 @@ const readLimited = async (res: Response) => {
     return new TextDecoder().decode(Buffer.concat(chunks));
 };
 
+/**
+ * Qiita のアクセストークン（読み取りだけの read_qiita）があれば付ける。認証なしの上限は IP ごとに 1 時間 60 回で、
+ * App Hosting の出口の IP をほかの利用者と共有していると使い切られることがあるため（付けると 1 時間 1000 回）。
+ * 無いとき（手元・ビルド中）は認証なしで読む
+ */
+const authHeaders = (feed: Feed): HeadersInit | undefined => {
+    const token = feed.format === "qiita" ? process.env.QIITA_TOKEN : undefined;
+    return token ? { Authorization: `Bearer ${token}` } : undefined;
+};
+
 /** RSS ごとの、最後に読めなかった時刻（このサーバーのインスタンスの中だけで覚える） */
 const failedAt = new Map<string, number>();
 
@@ -151,7 +161,7 @@ const fetchFeed = async (feed: Feed) => {
     try {
         return await unstable_cache(
             async () => {
-                const res = await fetch(feed.url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+                const res = await fetch(feed.url, { headers: authHeaders(feed), signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 if (Number(res.headers.get("content-length") ?? 0) > MAX_FEED_BYTES) throw new Error("応答が大きすぎます");
                 const text = await readLimited(res);
