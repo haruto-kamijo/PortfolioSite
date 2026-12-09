@@ -7,7 +7,8 @@ import { PORTFOLIO_LIMITS } from "./portfolioItem";
 import type { PortfolioItem } from "./types";
 
 /**
- * Zenn・note の RSS から、ブログのタブに並べる記事を作る（サーバー専用）。
+ * Zenn・note の RSS と Qiita の API から、ブログのタブに並べる記事を作る（サーバー専用）。
+ * Qiita の RSS（Atom）は直近の数本しか載らないので、Qiita は API（/api/v2/users/:id/items。認証なしで 1 時間 60 回まで）から読む
  *
  * 記事を出すたびに登録しなくても載るようにするためのもの。
  * RSS は1時間ごとに読み直す。読めなかった RSS は飛ばし、ほかの記事だけで表示する
@@ -19,8 +20,8 @@ const REVALIDATE_SECONDS = 60 * 60;
 const FETCH_TIMEOUT_MS = 3000;
 /** 読めなかった RSS を読み直さない時間 */
 const RETRY_AFTER_MS = 5 * 60 * 1000;
-/** これより大きい応答は RSS ではないとみなして読まない */
-const MAX_FEED_BYTES = 2 * 1024 * 1024;
+/** これより大きい応答は読まない。Qiita の API は本文ごと返すので、20 本で 1MB ほどになる */
+const MAX_FEED_BYTES = 4 * 1024 * 1024;
 /** 1つの RSS から載せる記事の数 */
 const MAX_ITEMS_PER_FEED = 20;
 
@@ -88,6 +89,33 @@ export const parseFeed = (xml: string, host: string): FeedEntry[] =>
         .filter((e): e is FeedEntry => !!e.title && !!e.link)
         .slice(0, MAX_ITEMS_PER_FEED);
 
+/**
+ * Qiita の API（記事の一覧の JSON）から記事を作る。要約は、HTML にした本文の頭から取る。
+ * 形の合わない項目・限定共有の記事・host の外を指す記事は飛ばす
+ */
+export const parseQiitaItems = (json: string, host: string): FeedEntry[] => {
+    const data: unknown = JSON.parse(json);
+    if (!Array.isArray(data)) throw new Error("Qiita の応答が配列ではありません");
+    return data
+        .map((raw): FeedEntry | null => {
+            if (typeof raw !== "object" || raw === null) return null;
+            const item = raw as Record<string, unknown>;
+            if (item.private !== false || typeof item.title !== "string" || typeof item.url !== "string") return null;
+            const link = safeUrl(item.url, host);
+            const date = new Date(typeof item.created_at === "string" ? item.created_at : "");
+            const body = typeof item.rendered_body === "string" ? item.rendered_body.slice(0, 4000) : "";
+            return {
+                title: item.title.trim(),
+                description: textOf(`<body>${body}</body>`, "body"),
+                link: link ?? "",
+                publishedAt: Number.isNaN(date.getTime()) ? null : date.toISOString(),
+                imageUrl: null,
+            };
+        })
+        .filter((e): e is FeedEntry => !!e && !!e.title && !!e.link)
+        .slice(0, MAX_ITEMS_PER_FEED);
+};
+
 /** 本文を少しずつ読み、上限を超えたらそこで打ち切る（content-length が無い・偽りの応答でも読みすぎないように） */
 const readLimited = async (res: Response) => {
     if (!res.body) return "";
@@ -123,7 +151,8 @@ const fetchFeed = async (feed: Feed) => {
                 const res = await fetch(feed.url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 if (Number(res.headers.get("content-length") ?? 0) > MAX_FEED_BYTES) throw new Error("応答が大きすぎます");
-                return parseFeed(await readLimited(res), feed.host);
+                const text = await readLimited(res);
+                return feed.format === "qiita" ? parseQiitaItems(text, feed.host) : parseFeed(text, feed.host);
             },
             ["blog-feed", feed.url],
             { revalidate: REVALIDATE_SECONDS }

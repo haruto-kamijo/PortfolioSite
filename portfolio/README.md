@@ -30,7 +30,7 @@ npm test
 公開ページが日英とも開けること、デザインカタログでパーツを指す・押す・図鑑と行き来すること、スマホの幅で画面からはみ出さないことなどを確かめる。
 `portfolio/` か `e2e.yml` を変える PR と、main への push で、GitHub Actions（`.github/workflows/e2e.yml`）が自動で動かす。
 Firebase の秘密の値は使わず、静的な既定値で表示されたサイトを確かめる（Firestore の中身・問い合わせの送信・管理画面は対象外）。
-外の RSS（Zenn・note）も `BLOG_FEEDS_DISABLED=true` で読まないので、ブログのタブの記事の表示も対象外。
+外の記事（Zenn・note の RSS、Qiita の API）も `BLOG_FEEDS_DISABLED=true` で読まないので、ブログのタブの記事の表示も対象外。
 経歴のページ（`/career`）は、Firestore の代わりに例の登録ファイル（`scripts/career.example.json`、`CAREER_EXAMPLE_FILE`）を読んで年表を出す。
 
 ```bash
@@ -98,7 +98,7 @@ firebase deploy
 | `/home`| 本編トップ（Hero / Latest / Skills / Works / Contact）。Latest は作品と記事の新しい順に3件 |
 | `/about` | プロフィール（写真・所属・学年・趣味・使用言語） |
 | `/career` | 経歴の年表。学歴・研究と発表・職歴と資格・制作と受賞を、年ごとに新しい順に並べ、種類で絞り込める。始まりが今より先の項目には「予定」と付ける。登録ファイルから登録スクリプトで書き込む（「経歴を登録する」） |
-| `/portfolio?tab=` | 作品一覧。`sites` / `games` / `models` / `photos` / `pocs` / `kaggle` / `blog` をタブで切り替え。`blog` には Zenn・note の記事を RSS から自動で並べる |
+| `/portfolio?tab=` | 作品一覧。`sites` / `games` / `models` / `photos` / `pocs` / `kaggle` / `blog` をタブで切り替え。`blog` には Zenn・note の記事を RSS から、Qiita の記事を API から自動で並べる |
 | `/portfolio?tag=` | タグでの絞り込み。すべてのカテゴリから、選んだタグを全部持つ作品を並べる（`?tag=Next.js&tag=Firebase` のように5個まで。大文字・小文字は区別しない）。タブの下のタグの列か、カードのタグを押して選ぶ。`?tab=` も残り、解除するとそのタブに戻る。RSS の記事（配信元の名前）は絞り込みの対象外 |
 | `/contact` | お問い合わせフォーム |
 | `/catalog` | デザインカタログ。目的の違う架空のサイト4つを、見た目の流派ごとに作った見本の一覧。制作物の `sites` タブの先頭にもカードを出す |
@@ -212,7 +212,7 @@ src/
       career.ts               // 経歴の型・登録ファイルの確かめ・並べ方（画面と登録スクリプトで共通）
       getCareer.ts            // 公開ページ向け（career/timeline）
       tags.ts                 // /portfolio のタグでの絞り込み（?tag= の読み取り・絞り込み・URL）
-      feeds.ts                // Zenn・note の RSS からブログのカードを作る（1時間キャッシュ）
+      feeds.ts                // Zenn・note の RSS・Qiita の API からブログのカードを作る（1時間キャッシュ）
       claudeUsage.ts          // About の Claude Code 利用状況の型・検査（画面と登録スクリプトで共通）
       getClaudeUsage.ts       // 公開ページ向け（stats/claudeUsage）
     catalog/
@@ -411,7 +411,7 @@ gcloud auth application-default login
 登録ファイルの場所は、誰でも読める `portfolioItems` には保存しない。
 `links` と `tags` は管理画面では表示だけで編集できない（管理画面で保存しても消えない）。
 
-**ブログのタブ**は、手動で登録したカードのあとに、`src/lib/site.ts` の `blogFeeds`（Zenn・note の RSS）の記事を新しい順に並べる。
+**ブログのタブ**は、手動で登録したカードのあとに、`src/lib/site.ts` の `blogFeeds`（Zenn・note の RSS、Qiita の API）の記事を新しい順に並べる。
 記事を出すたびに登録しなくてよい。公開中の作品の `href` か `links` と同じ記事は出さないので、
 PoC の検証記事は PoC のカードの `href` に Zenn の URL を書けば、ブログのタブとで二重にならない。
 RSS は1時間ごとに読み直し、読めなかった RSS は飛ばして表示する。
