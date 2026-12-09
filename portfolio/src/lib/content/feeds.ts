@@ -175,11 +175,13 @@ export const readHead = async (res: Response, maxBytes = MAX_PAGE_BYTES) => {
     for (;;) {
         const { done, value } = await reader.read();
         if (done) return text + decoder.decode();
-        total += value.byteLength;
+        // 1 回のチャンクが上限をまたぐときは、上限までで切る（大きなチャンクでも maxBytes より多くは持たない）
+        const chunk = value.byteLength > maxBytes - total ? value.subarray(0, maxBytes - total) : value;
+        total += chunk.byteLength;
         // 前のチャンクとの境目で </head> が分かれても見つかるよう、少し手前から探す
         const from = Math.max(0, text.length - "</head>".length);
-        text += decoder.decode(value, { stream: true });
-        if (/<\/head>/i.test(text.slice(from)) || total > maxBytes) {
+        text += decoder.decode(chunk, { stream: true });
+        if (/<\/head>/i.test(text.slice(from)) || total >= maxBytes) {
             await reader.cancel();
             return text;
         }

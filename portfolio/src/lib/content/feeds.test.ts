@@ -142,6 +142,11 @@ describe("readHead", () => {
         assert.ok(!text.includes("c"));
     });
 
+    test("1 回のチャンクが上限をまたいでも、上限より多くは返さない", async () => {
+        const text = await readHead(streamOf(["a".repeat(1000)]), 150);
+        assert.equal(text.length, 150);
+    });
+
     test("最後まで </head> が無ければ全部を返す（末尾の多バイト文字も欠けない）", async () => {
         const bytes = new TextEncoder().encode("<meta>日本");
         const res = new Response(
