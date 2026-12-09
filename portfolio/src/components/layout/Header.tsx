@@ -58,7 +58,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
         <header className="sticky top-0 z-40 border-b border-white/10 bg-black/40 backdrop-blur-md">
             <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-1 px-5 py-3">
                 <Link href={localizePath("/home", lang)} className="flex shrink-0 items-center gap-3" onClick={close}>
-                    <Image src="/logo.png" width={32} height={32} alt="" priority />
+                    <Image src="/logo.png" width={32} height={32} alt="" preload />
                     <span className="text-sm tracking-[0.22em] text-white/90">{site.name}</span>
                 </Link>
 
