@@ -65,7 +65,7 @@ export default async function AboutPage(props: Props) {
                     width={200}
                     height={240}
                     className="mx-auto h-60 w-48 shrink-0 rounded-xl object-cover sm:mx-0"
-                    priority
+                    preload
                 />
 
                 <div>
