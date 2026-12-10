@@ -31,7 +31,7 @@ const LIMITS = {
 const isRateLimited = createRateLimiter(60_000, 3);
 /**
  * インスタンス全体の上限（1 分に 10 回まで）。
- * IP は X-Forwarded-For から取るので偽れる。IP ごとの制限をすり抜けられても、保存と通知の回数に上限を付ける
+ * 送り手ごとの制限は、たくさんの IP から送られると効かない。保存と通知の回数（書き込みと費用）に上限を付ける
  */
 const isOverall = createRateLimiter(60_000, 10, { countRejected: false });
 
