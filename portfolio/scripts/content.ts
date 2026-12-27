@@ -17,6 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, extname, join, posix, resolve } from "node:path";
+import { ENTRY_TREE_QUERY, findEntryDirs } from "../src/lib/content/entryPaths";
 import {
     MAX_COVER_BYTES,
     PortfolioItemFields,
@@ -36,7 +37,7 @@ const GITHUB_OWNER = "haruto-kamijo";
 const ENTRY_FILE = "portfolio.json";
 const SITE_URL = "https://kamijoharuto.com";
 
-/** pending で探すリポジトリ。PoC は playground、Kaggle は kaggle に登録ファイルを置く */
+/** pending で探すリポジトリ。PoC は playground、Kaggle は kaggle の <分類>/<名前>/ に登録ファイルを置く */
 const ENTRY_REPOS = ["playground", "kaggle"];
 
 const KNOWN_FLAGS = ["--run", "--emulator"];
@@ -440,16 +441,18 @@ const add = async (arg: string, run: boolean, useEmulator: boolean) => {
 const pending = async (useEmulator: boolean) => {
     const fb = await connect(useEmulator);
     let found = 0;
+    const unread: string[] = [];
 
     for (const repo of ENTRY_REPOS) {
         let paths: string[];
         try {
-            const tree = JSON.parse(gh(["api", `repos/${GITHUB_OWNER}/${repo}/git/trees/HEAD?recursive=1`]).toString());
-            paths = (tree.tree as { path: string; type: string }[])
-                .filter((t) => t.type === "blob" && t.path.split("/").pop() === ENTRY_FILE)
-                .map((t) => posix.dirname(t.path));
-        } catch {
-            console.log(`${repo}: 読めませんでした（gh にログインしているか確認してください）`);
+            const response = gh(["api", "graphql", "-f", `query=${ENTRY_TREE_QUERY}`, "-f", `owner=${GITHUB_OWNER}`, "-f", `name=${repo}`]);
+            paths = findEntryDirs(JSON.parse(response.toString()), ENTRY_FILE);
+        } catch (err) {
+            // gh の失敗は stderr に理由が出る（Error の message は実行したコマンド全体なので長い）
+            const reason = String((err as { stderr?: Buffer }).stderr ?? "").trim() || (err as Error).message;
+            console.log(`${repo}: 読めませんでした（${reason.split("\n")[0]}）。gh にログインしているか、通信できるかを確認してください`);
+            unread.push(repo);
             continue;
         }
 
@@ -470,6 +473,12 @@ const pending = async (useEmulator: boolean) => {
         }
     }
 
+    // 読めなかったリポジトリがあるときは「まだありません」と言い切らない
+    if (unread.length > 0) {
+        console.log(`\n${unread.join(" / ")} を読めなかったので、この一覧には漏れがあるかもしれません。`);
+        process.exitCode = 1;
+    }
+    if (found === 0 && unread.length > 0) return;
     if (found === 0) console.log(`${ENTRY_REPOS.join(" / ")} に ${ENTRY_FILE} はまだありません。`);
     else console.log("\n登録するときは npm run content -- add <上の gh:...> で中身を確認し、--run で書き込みます。");
 };

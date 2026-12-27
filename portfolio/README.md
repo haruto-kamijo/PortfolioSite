@@ -202,6 +202,7 @@ src/
       types.ts               // Firestoreと静的既定値で共通の型
       fields.ts              // 日英の値と Firestore のフィールド（title / titleEn）の変換
       portfolioItem.ts       // 作品の入力チェックと変換（管理画面と登録スクリプトで共通）
+      entryPaths.ts          // 登録スクリプトの pending が、GitHub から登録ファイルのあるフォルダを探す部品
       defaults.ts             // site.ts から作る既定値
       getSiteContent.ts       // 公開ページ向け（profile/skillGroups/works）
       getPortfolioItems.ts    // 公開ページ向け（portfolioItems）
@@ -373,7 +374,9 @@ Mac：PoC が終わる → 記事と公開リポジトリを出す → pocs/<PoC
 gcloud auth application-default login
 ```
 
-登録ファイル `portfolio.json`（カバー画像は同じフォルダに置く）：
+登録ファイル `portfolio.json`（カバー画像は同じフォルダに置く）。
+置き場所は playground か kaggle の `<分類>/<名前>/`（例：`pocs/2026-10-melody-next-note/`。PoC でない作品は playground の `portfolio/<id>/`）。
+`pending` はこの深さだけを探すので、もっと深いフォルダに置いたものは一覧に出ない（`add` で場所を直接書けば登録はできる）：
 
 ```json
 {
