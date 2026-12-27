@@ -17,6 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, extname, join, posix, resolve } from "node:path";
+import { ENTRY_TREE_QUERY, findEntryDirs } from "../src/lib/content/entryPaths";
 import {
     MAX_COVER_BYTES,
     PortfolioItemFields,
@@ -36,7 +37,7 @@ const GITHUB_OWNER = "haruto-kamijo";
 const ENTRY_FILE = "portfolio.json";
 const SITE_URL = "https://kamijoharuto.com";
 
-/** pending で探すリポジトリ。PoC は playground、Kaggle は kaggle に登録ファイルを置く */
+/** pending で探すリポジトリ。PoC は playground、Kaggle は kaggle の <分類>/<名前>/ に登録ファイルを置く */
 const ENTRY_REPOS = ["playground", "kaggle"];
 
 const KNOWN_FLAGS = ["--run", "--emulator"];
@@ -444,10 +445,8 @@ const pending = async (useEmulator: boolean) => {
     for (const repo of ENTRY_REPOS) {
         let paths: string[];
         try {
-            const tree = JSON.parse(gh(["api", `repos/${GITHUB_OWNER}/${repo}/git/trees/HEAD?recursive=1`]).toString());
-            paths = (tree.tree as { path: string; type: string }[])
-                .filter((t) => t.type === "blob" && t.path.split("/").pop() === ENTRY_FILE)
-                .map((t) => posix.dirname(t.path));
+            const response = gh(["api", "graphql", "-f", `query=${ENTRY_TREE_QUERY}`, "-f", `owner=${GITHUB_OWNER}`, "-f", `name=${repo}`]);
+            paths = findEntryDirs(JSON.parse(response.toString()), ENTRY_FILE);
         } catch {
             console.log(`${repo}: 読めませんでした（gh にログインしているか確認してください）`);
             continue;
