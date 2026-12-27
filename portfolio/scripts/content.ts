@@ -441,14 +441,18 @@ const add = async (arg: string, run: boolean, useEmulator: boolean) => {
 const pending = async (useEmulator: boolean) => {
     const fb = await connect(useEmulator);
     let found = 0;
+    const unread: string[] = [];
 
     for (const repo of ENTRY_REPOS) {
         let paths: string[];
         try {
             const response = gh(["api", "graphql", "-f", `query=${ENTRY_TREE_QUERY}`, "-f", `owner=${GITHUB_OWNER}`, "-f", `name=${repo}`]);
             paths = findEntryDirs(JSON.parse(response.toString()), ENTRY_FILE);
-        } catch {
-            console.log(`${repo}: 読めませんでした（gh にログインしているか確認してください）`);
+        } catch (err) {
+            // gh の失敗は stderr に理由が出る（Error の message は実行したコマンド全体なので長い）
+            const reason = String((err as { stderr?: Buffer }).stderr ?? "").trim() || (err as Error).message;
+            console.log(`${repo}: 読めませんでした（${reason.split("\n")[0]}）。gh にログインしているか、通信できるかを確認してください`);
+            unread.push(repo);
             continue;
         }
 
@@ -469,6 +473,12 @@ const pending = async (useEmulator: boolean) => {
         }
     }
 
+    // 読めなかったリポジトリがあるときは「まだありません」と言い切らない
+    if (unread.length > 0) {
+        console.log(`\n${unread.join(" / ")} を読めなかったので、この一覧には漏れがあるかもしれません。`);
+        process.exitCode = 1;
+    }
+    if (found === 0 && unread.length > 0) return;
     if (found === 0) console.log(`${ENTRY_REPOS.join(" / ")} に ${ENTRY_FILE} はまだありません。`);
     else console.log("\n登録するときは npm run content -- add <上の gh:...> で中身を確認し、--run で書き込みます。");
 };
