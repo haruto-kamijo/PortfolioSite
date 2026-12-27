@@ -1,0 +1,1 @@
+window.MODELS = {"S15": "models/S15.js", "S16": "models/S16.js", "S17": "models/S17.js", "S22": "models/S22.js", "S24": "models/S24.js", "S29": "models/S29.js", "S33": "models/S33.js", "S36": "models/S36.js", "S38": "models/S38.js", "S45": "models/S45.js", "S47": "models/S47.js", "S48": "models/S48.js"};
