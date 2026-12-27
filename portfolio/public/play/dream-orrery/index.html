@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>夢見の星環 星図</title>
+<style>
+:root {
+  --bg: #0b0d14; --panel: #141826; --panel2: #1b2032; --line: #2a3148; --text: #e7e9f2; --dim: #9aa1b8;
+  --accent: #f0b35a; --accent2: #7fb7ff; --ok: #7dd3a0; --warn: #f2c14e; --bad: #f07a7a; color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f4f2ec; --panel: #ffffff; --panel2: #f0ede4; --line: #d8d3c6; --text: #1d1f27; --dim: #5d6170;
+  --accent: #b5651d; --accent2: #2c64b8; --ok: #2e8b57; --warn: #a77700; --bad: #b83b3b; color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f2ec; --panel: #ffffff; --panel2: #f0ede4; --line: #d8d3c6; --text: #1d1f27; --dim: #5d6170;
+    --accent: #b5651d; --accent2: #2c64b8; --ok: #2e8b57; --warn: #a77700; --bad: #b83b3b;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; font-size: 15px; line-height: 1.65; }
+header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line);
+  background: var(--panel); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; flex-wrap: wrap; }
+header h1 { font-size: 17px; margin: 0; letter-spacing: .05em; }
+header h1 small { color: var(--dim); font-weight: normal; margin-left: 6px; font-size: 12px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button { background: none; border: 1px solid transparent; color: var(--dim); padding: 5px 12px; border-radius: 6px;
+  cursor: pointer; font: inherit; font-size: 14px; }
+nav button.on { color: var(--text); border-color: var(--line); background: var(--panel2); }
+main { height: calc(100% - 52px); }
+.view { display: none; height: 100%; }
+.view.on { display: block; }
+#mapwrap { position: relative; height: 100%; }
+#map { position: absolute; inset: 0; }
+#maplabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.plabel { position: absolute; transform: translate(-50%, 14px); font-size: 12px; white-space: nowrap; color: var(--text);
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); pointer-events: auto; cursor: pointer; }
+.plabel b { display: block; text-align: center; }
+.plabel span { color: var(--dim); font-size: 11px; display: block; text-align: center; }
+#maphint { position: absolute; left: 16px; top: 16px; color: var(--dim); font-size: 12px; max-width: 340px;
+  background: color-mix(in srgb, var(--panel) 85%, transparent); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+#drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--panel);
+  border-left: 1px solid var(--line); overflow-y: auto; transform: translateX(100%); transition: transform .25s; z-index: 5; }
+#drawer.open { transform: none; }
+.pad { padding: 16px 20px 40px; }
+.close { position: sticky; top: 0; float: right; margin: 8px; background: var(--panel2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; cursor: pointer; padding: 2px 10px; font: inherit; z-index: 2; }
+h2 { font-size: 20px; margin: 4px 0 2px; }
+h3 { font-size: 15px; margin: 22px 0 6px; color: var(--accent); }
+.sub { color: var(--dim); font-size: 13px; }
+.hero { width: 100%; border-radius: 8px; display: block; margin: 10px 0; background: var(--panel2); }
+table.kv { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.kv td { border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: top; }
+table.kv td:first-child { color: var(--dim); width: 38%; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; }
+.card img, .card .noimg { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--line); }
+.card div.t { padding: 6px 8px; font-size: 13px; }
+.card div.t small { display: block; color: var(--dim); font-size: 11px; }
+.card .has3d { float: right; color: var(--accent2); font-size: 11px; }
+#dex { height: 100%; overflow-y: auto; }
+#dex .pad { max-width: 1200px; margin: 0 auto; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; }
+.stage { border-left: 2px solid var(--accent); padding: 2px 0 6px 12px; margin: 6px 0; }
+.stage b { color: var(--accent); }
+.viewer { width: 100%; aspect-ratio: 4/3; background: radial-gradient(circle at 50% 40%, var(--panel2), var(--bg)); border-radius: 8px;
+  border: 1px solid var(--line); position: relative; }
+.viewer .vhint { position: absolute; left: 10px; bottom: 6px; font-size: 11px; color: var(--dim); }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid var(--line); margin-right: 4px; }
+.page { height: 100%; overflow-y: auto; }
+.page .pad { max-width: 900px; margin: 0 auto; }
+.tl { position: relative; margin-left: 10px; border-left: 2px solid var(--line); }
+.tl .ev { position: relative; padding: 4px 0 14px 18px; }
+.tl .ev::before { content: ""; position: absolute; left: -7px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.tl .yr { font-variant-numeric: tabular-nums; color: var(--accent2); font-size: 13px; }
+.link { color: var(--accent2); cursor: pointer; text-decoration: underline dotted; }
+.sev-high { color: var(--bad); } .sev-medium { color: var(--warn); } .sev-low { color: var(--dim); }
+#theme { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 6px; cursor: pointer; padding: 3px 8px; font: inherit; font-size: 12px; }
+@media (max-width: 640px) { header { padding: 8px 12px; } .pad { padding: 12px 16px 40px; } #maphint { display: none; } main { height: calc(100% - 92px); } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/"
+} }
+</script>
+<script src="world.js" charset="utf-8"></script>
+<script src="models_url.js" charset="utf-8"></script>
+
+
+<header>
+  <h1>夢見の星環<small>The Dream Orrery</small></h1>
+  <nav id="tabs">
+    <button data-v="map" class="on">星図</button>
+    <button data-v="dex">種の図鑑</button>
+    <button data-v="history">歴史と文明</button>
+    <button data-v="rules">世界の決まり</button>
+    <button data-v="audit">点検</button>
+  </nav>
+  <button id="theme" title="明暗の切り替え">明暗</button>
+</header>
+<main>
+  <section class="view on" id="v-map"><div id="mapwrap"><div id="map"></div><div id="maplabels"></div>
+    <div id="maphint"></div><div id="drawer"></div></div></section>
+  <section class="view" id="v-dex"><div id="dex"><div class="pad">
+    <h2>種の図鑑</h2><div class="sub" id="dexsub"></div>
+    <div class="filters"><select id="fplanet"></select><select id="forigin"></select><select id="fcat"></select></div>
+    <div class="grid" id="dexgrid"></div></div></div></section>
+  <section class="view" id="v-history"><div class="page"><div class="pad" id="historybody"></div></div></section>
+  <section class="view" id="v-rules"><div class="page"><div class="pad" id="rulesbody"></div></div></section>
+  <section class="view" id="v-audit"><div class="page"><div class="pad" id="auditbody"></div></div></section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const W = window.WORLD, M = window.MODELS || {};
+const P = Object.fromEntries(W.planets.map(p => [p.id, p]));
+const SP = Object.fromEntries(W.species.map(s => [s.id, s]));
+const ORIGIN = { native: '土着', ancient: '古生物', modern: '現生', future: '未来', mythical: '幻想', human: '人間', machine: '機械' };
+const CAT = { fauna: '動物', flora: '植物', fungus: '菌', colony: '群体', mythical_beast: '幻想の獣', human: '人間', machine: '機械' };
+const LORIGIN = { native: '土着の生命', dream_seeded: '夢降り', built: '人間が製造' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n, d = 2) => typeof n === 'number' ? (Math.abs(n) >= 1000 ? n.toLocaleString('ja-JP', { maximumFractionDigits: 0 }) : +n.toFixed(d)) : esc(n);
+// 大きさ：長さと高さの大きい方を、m・cm・mm・µm で（人間は長さ＝体の厚みなので高さを出すため）
+const span = s => { const v = Math.max(s.size.length_m, s.size.height_m);
+  return v >= 1 ? `${fmt(v, 1)} m` : v >= 0.01 ? `${+(v * 100).toFixed(1)} cm` : v >= 1e-5 ? `${+(v * 1000).toPrecision(2)} mm` : `${+(v * 1e6).toPrecision(2)} µm`; };
+const img = id => W.images[id] ? `<img class="hero" src="${W.images[id]}" alt="">` : '';
+
+// ---------- 明暗
+const root = document.documentElement;
+try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch {}
+document.getElementById('theme').onclick = () => {
+  const dark = getComputedStyle(root).getPropertyValue('--bg').trim() === '#0b0d14';
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+  mapBg();
+};
+
+// ---------- タブ
+const tabs = document.querySelectorAll('#tabs button');
+function show(v) {
+  tabs.forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v === 'map') resize();
+}
+tabs.forEach(b => b.onclick = () => show(b.dataset.v));
+
+// ---------- 星図
+const mapEl = document.getElementById('map'), labels = document.getElementById('maplabels');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+mapEl.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+function mapBg() { scene.background = new THREE.Color(getComputedStyle(root).getPropertyValue('--bg').trim()); }
+mapBg();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+{ // 星全体が入るようにカメラを置く
+  const c = new THREE.Vector3(); let r = 0;
+  W.planets.forEach(p => c.add(new THREE.Vector3(p.position_ly.x, p.position_ly.z, -p.position_ly.y)));
+  c.divideScalar(W.planets.length);
+  W.planets.forEach(p => { r = Math.max(r, c.distanceTo(new THREE.Vector3(p.position_ly.x, p.position_ly.z, -p.position_ly.y))); });
+  controls.target.copy(c);
+  camera.position.set(c.x, c.y + r * 1.9, c.z + r * 1.7);
+}
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+// 遠くの星くず
+{
+  const g = new THREE.BufferGeometry(), n = 1500, a = new Float32Array(n * 3);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const r = 300 + rnd() * 400, t = rnd() * Math.PI * 2, u = rnd() * 2 - 1;
+    a.set([r * Math.sqrt(1 - u * u) * Math.cos(t), r * u, r * Math.sqrt(1 - u * u) * Math.sin(t)], i * 3); }
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8890aa, size: 0.8 })));
+}
+// 銀河平面の目盛り
+const grid = new THREE.PolarGridHelper(80, 12, 8, 64, 0x2a3148, 0x2a3148);
+grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+const pos = p => new THREE.Vector3(p.position_ly.x, p.position_ly.z, -p.position_ly.y);
+const meshes = [];
+for (const p of W.planets) {
+  const r = 1.2 + Math.cbrt(p.derived.radius_rearth || 1) * 1.1;
+  const col = new THREE.Color(p.palette_hex?.[0] || '#aaaaaa');
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 }));
+  m.position.copy(pos(p)); m.userData.id = p.id; scene.add(m); meshes.push(m);
+  // 恒星の光の輪（恒星の色）
+  const halo = new THREE.Mesh(new THREE.RingGeometry(r * 1.5, r * 1.75, 48), new THREE.MeshBasicMaterial({ color: p.star.color_hex || '#ffffff', side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+  halo.position.copy(m.position); halo.lookAt(camera.position); halo.userData.halo = true; scene.add(halo); m.userData.halo = halo;
+  // 平面への垂線
+  const g = new THREE.BufferGeometry().setFromPoints([m.position, new THREE.Vector3(m.position.x, 0, m.position.z)]);
+  scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x3a4260 })));
+  const el = document.createElement('div'); el.className = 'plabel';
+  el.innerHTML = `<b>${esc(p.name_ja)}</b><span>${esc(p.dream_theme)}・${fmt(p.derived.gravity_g)} g・${fmt(p.derived.surface_temp_mean_c, 0)} °C</span>`;
+  el.onclick = () => openPlanet(p.id); labels.appendChild(el); m.userData.label = el;
+}
+// 星座橋：周期が長いほど暗く、細い点線
+const bridges = [];
+for (const r of W.routes) {
+  const a = pos(P[r.from_planet]), b = pos(P[r.to_planet]);
+  const mid = a.clone().add(b).multiplyScalar(0.5); mid.y += a.distanceTo(b) * 0.18;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const g = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
+  const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xf0b35a, dashSize: 1.2, gapSize: 0.6, transparent: true, opacity: 0.75 }));
+  line.computeLineDistances(); line.userData = r; scene.add(line); bridges.push(line);
+}
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+renderer.domElement.addEventListener('click', e => {
+  const b = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(meshes)[0];
+  if (hit) openPlanet(hit.object.userData.id);
+});
+function resize() {
+  const w = mapEl.clientWidth, h = mapEl.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+const tmp = new THREE.Vector3();
+let t0 = performance.now();
+(function loop() {
+  requestAnimationFrame(loop);
+  controls.update();
+  const t = (performance.now() - t0) / 1000;
+  for (const l of bridges) l.material.dashOffset = -t * 0.8;
+  const w = mapEl.clientWidth, h = mapEl.clientHeight;
+  for (const m of meshes) {
+    m.rotation.y += 0.003; m.userData.halo.lookAt(camera.position);
+    tmp.copy(m.position).project(camera);
+    const el = m.userData.label;
+    el.style.display = tmp.z < 1 ? '' : 'none';
+    el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; el.style.top = ((1 - tmp.y) / 2 * h) + 'px';
+  }
+  renderer.render(scene, camera);
+})();
+document.getElementById('maphint').innerHTML =
+  `星をクリックすると、環境と生き物。ドラッグで回転、ホイールで拡大。点線は星座橋（${W.routes.length} 本）。座標は光年。<br>星の色は palette、輪の色は恒星の光の色。`;
+
+// ---------- 引き出し（星・種）
+const drawer = document.getElementById('drawer');
+function openDrawer(html) { drawer.innerHTML = `<button class="close" onclick="this.parentElement.classList.remove('open')">閉じる</button><div class="pad">${html}</div>`; drawer.classList.add('open'); drawer.scrollTop = 0; }
+window.openPlanet = openPlanet; window.openSpecies = openSpecies;
+function openPlanet(id) {
+  show('map');
+  const p = P[id], d = p.derived, e = W.ecosystems[id], inp = p.inputs;
+  const atm = Object.entries(inp.atmosphere_bar).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${fmt(v, 4)}`).join('・');
+  const sp = W.species.filter(s => s.home_planet === id);
+  const visitors = W.species.filter(s => s.also_found_on.includes(id));
+  const routes = W.routes.filter(r => r.from_planet === id || r.to_planet === id);
+  openDrawer(`
+    <div class="sub">${esc(p.id)}・夢の主題「${esc(p.dream_theme)}」</div>
+    <h2>${esc(p.name_ja)} <span class="sub">${esc(p.name_en)}</span></h2>
+    ${img(id)}
+    <p>${esc(p.concept)}</p>
+    <h3>物理（元の値から計算）</h3>
+    <table class="kv">
+      <tr><td>恒星</td><td>${esc(inp.star_name)}（${esc(p.star.spectral_class)}・${fmt(p.star.teff_k, 0)} K・${fmt(p.star.luminosity_lsun, 4)} L☉） <span class="swatch" style="background:${p.star.color_hex}"></span></td></tr>
+      <tr><td>軌道・1 年</td><td>${fmt(inp.orbit_au, 3)} AU・${fmt(d.year_days, 1)} 日</td></tr>
+      <tr><td>自転</td><td>${typeof d.day_hours === 'number' ? fmt(d.day_hours, 1) + ' 時間' : '潮汐固定（昼と夜が動かない）'}</td></tr>
+      <tr><td>重力・半径</td><td>${fmt(d.gravity_g)} g・${fmt(d.radius_km, 0)} km</td></tr>
+      <tr><td>表面の平均気温</td><td>${fmt(d.surface_temp_mean_c, 1)} °C</td></tr>
+      <tr><td>大気</td><td>${fmt(d.pressure_bar, 3)} bar（${atm || 'ほぼ無し'}）・空気の密度 ${fmt(d.air_density_kgm3, 3)} kg/m³</td></tr>
+      <tr><td>海</td><td>表面の ${Math.round(inp.ocean_fraction * 100)}%${inp.subsurface_ocean ? '・地下に海' : ''}</td></tr>
+      <tr><td>生き物の上限の目安</td><td>陸 ${fmt(d.biology_limits.land_animal_max_kg, 0)} kg・飛ぶ ${fmt(d.biology_limits.flyer_max_kg, 1)} kg・気管呼吸の節足動物 ${fmt(d.biology_limits.tracheal_arthropod_max_m, 2)} m</td></tr>
+    </table>
+    <p class="sub">${esc(inp.physical_reasoning)}</p>
+    <h3>気候と生物群系</h3><p>${esc(e.climate)}</p>
+    <div class="chips">${e.biomes.map(b => `<span class="chip">${esc(b.name_ja)} ${Math.round(b.area_fraction * 100)}%</span>`).join('')}</div>
+    <h3>エネルギーと土着の生命</h3>
+    <p>${esc(e.energy.reasoning)}（一次生産 約 ${fmt(e.energy.npp_gC_m2_yr, 0)} gC/m²/年）</p>
+    <p>${esc(e.native_life.origin_story)} ${esc(e.native_life.biochemistry)}</p>
+    <h3>住む種（${sp.length}）</h3>
+    <div class="grid">${sp.map(card).join('')}</div>
+    ${visitors.length ? `<h3>橋を渡って来た種</h3><div class="grid">${visitors.map(card).join('')}</div>` : ''}
+    <h3>星座橋</h3>
+    ${routes.map(r => { const o = r.from_planet === id ? r.to_planet : r.from_planet;
+      return `<div>・<span class="link" onclick="openPlanet('${o}')">${esc(P[o].name_ja)}</span> へ「${esc(r.bridge_name)}」${fmt(r.distance_ly, 1)} 光年・${fmt(r.travel_days, 1)} 日・${esc(r.open_cycle)}</div>`; }).join('')}
+    <h3>危険と資源</h3><div class="chips">${e.hazards.map(h => `<span class="chip">⚠ ${esc(h)}</span>`).join('')}${e.resources.map(h => `<span class="chip">${esc(h)}</span>`).join('')}</div>
+  `);
+}
+function card(s) {
+  return `<div class="card" onclick="openSpecies('${s.id}')">${W.images[s.id] ? `<img loading="lazy" src="${W.images[s.id]}" alt="">` : '<div class="noimg"></div>'}
+    <div class="t">${M[s.id] ? '<span class="has3d">3D</span>' : ''}${esc(s.name_ja)}<small>${esc(ORIGIN[s.origin_kind])}・${esc(CAT[s.category])}・${span(s)}</small></div></div>`;
+}
+let viewerCleanup = null;
+function openSpecies(id) {
+  const s = SP[id], p = P[s.home_planet], ph = s.physiology, v = s.visual, ec = s.ecology, g = s.game;
+  if (!document.getElementById('v-map').classList.contains('on')) show('map');
+  openDrawer(`
+    <div class="sub">${esc(s.id)}・<span class="link" onclick="openPlanet('${p.id}')">${esc(p.name_ja)}</span>・${esc(LORIGIN[s.lineage_origin])}・${esc(ORIGIN[s.origin_kind])}・${esc(CAT[s.category])}${s.sapient ? '・知的生命体' : ''}</div>
+    <h2>${esc(s.name_ja)} <span class="sub">${esc(s.name_en)}</span></h2>
+    <div class="sub">元：${esc(s.source_lineage)}</div>
+    ${img(id)}
+    ${M[id] ? `<h3>3D モデル</h3><div class="viewer" id="viewer"><div class="vhint">ドラッグで回転。人の影（1.7 m）が大きさの目安</div></div>` : ''}
+    <p>${esc(s.summary)}</p>
+    <h3>進化の歩み</h3>
+    ${s.evolution_history.map(h => `<div class="stage"><b>${esc(h.stage)}</b> <span class="sub">${esc(h.years)}</span><br>${esc(h.change)}<br><span class="sub">圧力：${esc(h.pressure)}</span></div>`).join('')}
+    <h3>この星への適応</h3>
+    ${s.adaptations.map(a => `<div>・<b>${esc(a.environment_factor)}</b>：${esc(a.trait)}<br><span class="sub">元との違い：${esc(a.from_original)}</span></div>`).join('')}
+    <h3>大きさと体</h3>
+    <table class="kv">
+      <tr><td>長さ・高さ・体重</td><td>${fmt(s.size.length_m)} m・${fmt(s.size.height_m)} m・${fmt(s.size.mass_kg)} kg（${esc(s.size.scale_reference)}）</td></tr>
+      <tr><td>住みか・移動</td><td>${esc(ph.habitat)}・${esc(ph.locomotion)}</td></tr>
+      <tr><td>呼吸・代謝</td><td>${esc(ph.respiration)}・${esc(ph.metabolism)}</td></tr>
+      <tr><td>体温</td><td>${ph.body_temp_c == null ? '環境まかせ' : fmt(ph.body_temp_c, 0) + ' °C'} ${esc(ph.thermoregulation)}</td></tr>
+      <tr><td>感覚・繁殖</td><td>${esc(ph.senses)}・${esc(ph.reproduction)}（世代 ${fmt(ph.generation_time_years)} 年）</td></tr>
+      <tr><td>体の組み立て</td><td>${esc(v.body_plan)}</td></tr>
+      <tr><td>色</td><td>${v.colors.map(c => `<span class="swatch" style="background:${c.hex}"></span>${esc(c.part)}`).join('　')}</td></tr>
+      <tr><td>材質</td><td>${v.materials.map(m => `${esc(m.part)}：${esc(m.material)}`).join('・')}</td></tr>
+    </table>
+    <h3>生態</h3>
+    <table class="kv">
+      <tr><td>食べ物</td><td>${esc(ec.diet)}（${esc(ec.prey_or_food.join('・'))}）</td></tr>
+      <tr><td>天敵</td><td>${esc(ec.predators.join('・') || 'なし')}</td></tr>
+      <tr><td>ふるまい</td><td>${esc(ec.behavior)}</td></tr>
+      <tr><td>寿命</td><td>${fmt(ec.lifespan_years)} 年</td></tr>
+      <tr><td>人間・機械との関係</td><td>${esc(ec.relation_to_humans_and_machines)}</td></tr>
+    </table>
+    <h3>ゲーム</h3>
+    <table class="kv">
+      <tr><td>危険度・珍しさ</td><td>${'★'.repeat(g.danger_level)}${'☆'.repeat(5 - g.danger_level)}・${esc(g.rarity)}</td></tr>
+      <tr><td>出会う場所</td><td>${esc(g.habitat_biome)}</td></tr>
+      <tr><td>手に入るもの</td><td>${esc(g.drops_or_resources.join('・'))}</td></tr>
+      <tr><td>出会いのきっかけ</td><td>${esc(g.encounter_hook)}</td></tr>
+    </table>
+  `);
+  if (M[id]) mountViewer(document.getElementById('viewer'), id);
+}
+function mountViewer(el, id) {
+  if (viewerCleanup) viewerCleanup();
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); el.appendChild(r.domElement);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 4 / 3, 0.01, 5000);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x444455, 2.2));
+  const dl = new THREE.DirectionalLight(0xffffff, 2.5); dl.position.set(3, 5, 4); sc.add(dl);
+  const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.2;
+  // M[id] は base64（file:// で開く手元の版）か、1 体分の .js への相対パス（Artifact の版。全部を埋め込むと 16 MB を超える）
+  const onLoad = gl => {
+    const obj = gl.scene; sc.add(obj);
+    const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const R = Math.max(size.x, size.y, size.z, 1.7);
+    // 人の影（高さ 1.7 m の板）を横に置いて大きさの目安にする
+    const human = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.26, 4, 12), new THREE.MeshStandardMaterial({ color: 0x888899, transparent: true, opacity: 0.45 }));
+    human.position.set(box.max.x + Math.max(0.4, R * 0.15), 0.85, c.z); sc.add(human);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(R * 1.2, 48), new THREE.MeshStandardMaterial({ color: 0x555566, transparent: true, opacity: 0.25 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = 0.001; sc.add(ground);
+    ctl.target.set(c.x, size.y / 2, c.z);
+    cam.position.set(c.x + R * 1.6, R * 0.9, c.z + R * 1.9); cam.near = R / 200; cam.far = R * 50; cam.updateProjectionMatrix();
+  };
+  const parse = b64 => new GLTFLoader().parse(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, '', onLoad);
+  if (M[id].endsWith('.js')) {  // Artifact の版：その種の分の .js を読み込んでから
+    if (window.GLB?.[id]) parse(window.GLB[id]);
+    else { const s = document.createElement('script'); s.src = M[id]; s.onload = () => parse(window.GLB[id]); document.head.appendChild(s); }
+  } else parse(M[id]);
+  let alive = true;
+  const fit = () => { const w = el.clientWidth, h = el.clientHeight; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  fit();
+  (function loop() { if (!alive) return; requestAnimationFrame(loop); ctl.update(); r.render(sc, cam); })();
+  viewerCleanup = () => { alive = false; r.dispose(); };
+}
+
+// ---------- 図鑑
+const fp = document.getElementById('fplanet'), fo = document.getElementById('forigin'), fc = document.getElementById('fcat');
+fp.innerHTML = '<option value="">すべての星</option>' + W.planets.map(p => `<option value="${p.id}">${esc(p.name_ja)}</option>`).join('');
+fo.innerHTML = '<option value="">すべての由来</option>' + Object.entries(ORIGIN).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+fc.innerHTML = '<option value="">すべての分類</option>' + Object.entries(CAT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+function dex() {
+  const list = W.species.filter(s => (!fp.value || s.home_planet === fp.value) && (!fo.value || s.origin_kind === fo.value) && (!fc.value || s.category === fc.value));
+  document.getElementById('dexgrid').innerHTML = list.map(card).join('');
+  document.getElementById('dexsub').textContent = `${list.length} / ${W.species.length} 種。3D の印がある種は、開くとその場で回せる。`;
+}
+[fp, fo, fc].forEach(x => x.onchange = dex); dex();
+
+// ---------- 歴史と文明
+{
+  const h = W.history, el = document.getElementById('historybody');
+  if (!h) el.innerHTML = '<p>まだ</p>'; else {
+    const sp = ids => ids.filter(x => SP[x]).map(x => `<span class="link" onclick="openSpecies('${x}')">${esc(SP[x].name_ja)}</span>`).join('・');
+    const pl = ids => ids.filter(x => P[x]).map(x => `<span class="link" onclick="openPlanet('${x}')">${esc(P[x].name_ja)}</span>`).join('・');
+    el.innerHTML = `<h2>今</h2><p>${esc(h.present_day.summary)}</p>
+      <div class="chips">${h.present_day.tensions.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+      <h3>ゲームの入口</h3>${h.present_day.game_hooks.map(t => `<div>・${esc(t)}</div>`).join('')}
+      <h2 style="margin-top:28px">文明</h2>
+      ${h.civilizations.map(c => `<h3>${esc(c.name_ja)} <span class="sub">${esc(c.name_en)}・${c.kind === 'human' ? '人間' : c.kind === 'machine' ? '機械' : '混成'}</span></h3>
+        <p>${esc(c.description)}</p>
+        <table class="kv"><tr><td>星</td><td>${pl(c.home_planets)}</td></tr><tr><td>種</td><td>${sp(c.species)}</td></tr>
+        <tr><td>人口</td><td>${esc(c.population)}</td></tr><tr><td>技術</td><td>${esc(c.technology)}</td></tr>
+        <tr><td>物理による技術の限界</td><td>${esc(c.technology_limits_from_physics)}</td></tr>
+        <tr><td>文化</td><td>${esc(c.culture)}</td></tr><tr><td>他との関係</td><td>${esc(c.relation_to_others)}</td></tr>
+        <tr><td>予言への立場</td><td>${esc(c.stance_on_prophecy)}</td></tr></table>`).join('')}
+      <h2 style="margin-top:28px">年表（竜暦）</h2>
+      <div class="tl">${h.timeline.map(t => `<div class="ev"><span class="yr">${t.year.toLocaleString('ja-JP')} 年</span>・<span class="sub">${esc(t.era)}</span><br>${esc(t.event)}
+        <br><span class="sub">${esc(t.consequences)}</span>${t.planets.length ? `<br><span class="sub">星：</span>${pl(t.planets)}` : ''}${t.species.length ? `　<span class="sub">種：</span>${sp(t.species)}` : ''}</div>`).join('')}</div>`;
+  }
+}
+// ---------- 世界の決まり
+{
+  const r = W.rules, u = W.universe;
+  document.getElementById('rulesbody').innerHTML = `<h2>${esc(u.name_ja)}</h2><p>${esc(u.cosmology)}</p><p>${esc(u.dreamer)}</p>
+    <h3>物理と化学</h3><p>${esc(r.physics)}</p><p>${esc(r.chemistry_of_life)}</p>
+    <h3>夢が物理に関われること（これだけ）</h3>${r.dream_powers.map(d => `<div>・<b>${esc(d.name)}</b>：${esc(d.rule)}<br><span class="sub">限り：${esc(d.limits)}</span></div>`).join('')}
+    <h3>夢降り</h3><table class="kv">${Object.entries(r.dream_seeding).map(([k, v]) => `<tr><td>${esc({ what_is_seeded: '落ちてくるもの', how_often: '頻度', how_seeded_creatures_are_real: '実在の生き物になる', what_mythical_beasts_must_obey: '幻想生物が従うこと' }[k] || k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+    <h3>夢降りの出来事</h3>${W.seeding_events.map(s => `<div>・<span class="yr">${s.year.toLocaleString('ja-JP')} 年</span> <b>${esc(s.name)}</b>：${esc(s.description)}</div>`).join('')}
+    <h3>土着の生命</h3><p>${esc(r.native_life)}</p>
+    <h3>死と重み</h3><p>${esc(r.death_and_weight)}</p>
+    <h3>星座橋</h3><p>${esc(W.travel.how_bridges_work)}</p><p>${esc(r.bridge_rules)}（速さ ${fmt(r.bridge_speed_ly_per_day)} 光年/日）</p>
+    <h3>時間</h3><table class="kv">${Object.entries(r.time_scale).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+    <h3>進化のシミュレーション（4 段）</h3>${W.stages.map(st => `<div class="stage"><b>${esc(st.name)}</b>${Object.entries(st.planets).map(([pid, x]) => `<div><span class="link" onclick="openPlanet('${pid}')">${esc(P[pid].name_ja)}</span>：${esc(x.summary)}</div>`).join('')}</div>`).join('')}`;
+}
+// ---------- URL の #P01・#S24・#dex などで直接開く
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (P[h]) openPlanet(h); else if (SP[h]) openSpecies(h);
+  else if (['map', 'dex', 'history', 'rules', 'audit'].includes(h)) show(h);
+}
+addEventListener('hashchange', route);
+setTimeout(route, 0);
+// ---------- 点検
+{
+  const a = W.audit, el = document.getElementById('auditbody');
+  el.innerHTML = !a ? '<p>まだ</p>' : `<h2>設定どうしの点検（Sonnet 5.5）</h2><p>${esc(a.overall)}</p>
+    ${a.issues.map(i => `<div style="margin:10px 0"><b class="sev-${i.severity}">[${i.severity}]</b> ${esc(i.kind)}・${esc(i.targets.join(', '))}<br>${esc(i.problem)}<br><span class="sub">根拠：${esc(i.evidence)}<br>直し方：${esc(i.fix)}</span></div>`).join('')}`;
+}
+</script>
+
+
+
+</body></html>
