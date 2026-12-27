@@ -15,6 +15,6 @@ export default defineConfig([
             "react-hooks/refs": "warn",
         },
     },
-    // ビルドの出力・テストの結果・自動で作られる型の宣言は見ない
-    globalIgnores([".next/**", "out/**", "test-results/**", "playwright-report/**", "next-env.d.ts"]),
+    // ビルドの出力・テストの結果・自動生成物は見ない
+    globalIgnores([".next/**", "out/**", "test-results/**", "playwright-report/**", "next-env.d.ts", "public/play/kizamiita/index.js"]),
 ]);
